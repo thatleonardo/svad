@@ -2,16 +2,24 @@
   "name": "svad",
   "private": true,
   "description": "SVAD — Sistema de Validação e Alocação Docente sem Conflitos",
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=20.11" },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
-    "dev": "npm run dev --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "lint": "eslint . --max-warnings=0",
-    "format": "prettier --write .",
-    "db:up": "docker compose up -d db redis",
-    "db:migrate": "npm run prisma:migrate -w apps/api"
+    "build": "npm run build -w @svad/shared && npm run build -w @svad/api && npm run build -w @svad/web",
+    "dev:api": "npm run dev -w @svad/api",
+    "dev:web": "npm run dev -w @svad/web",
+    "test": "npm test -w @svad/shared && npm test -w @svad/api && npm test -w @svad/web",
+    "test:int": "npm run test:int -w @svad/api",
+    "lint": "eslint apps/api/src apps/web/src packages/shared/src",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "db:migrate": "npm run prisma:deploy -w @svad/api",
+    "db:seed": "npm run prisma:seed -w @svad/api",
+    "postinstall": "npm run build -w @svad/shared && npx -w @svad/api prisma generate"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

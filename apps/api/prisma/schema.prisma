@@ -1,8 +1,9 @@
-// Espelho de database/schema.sql (artefato 03 — Modelo de Dados).
-// Triggers de auditoria e índices parciais ficam numa migração SQL manual (prisma/migrations/*_auditoria).
+// Modelo de dados do SVAD (artefato 03 — Modelo de Dados; referência física em database/schema.sql).
+// Triggers de auditoria, sequência do código do docente e índices parciais estão nas migrações SQL.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -15,12 +16,14 @@ enum PapelUsuario {
   PROFESSOR
   SECRETARIA
   GESTAO
+
   @@map("papel_usuario")
 }
 
 enum StatusDocente {
   ATIVO
   INATIVO
+
   @@map("status_docente")
 }
 
@@ -29,42 +32,95 @@ enum StatusOferta {
   RASCUNHO
   EM_CONFLITO
   HOMOLOGADO
+
   @@map("status_oferta")
 }
 
 enum StatusConflito {
   ABERTO
   RESOLVIDO
+
   @@map("status_conflito")
 }
 
 enum OrigemDeteccao {
   SINCRONA
   ROTINA_ASSINCRONA
+
   @@map("origem_deteccao")
 }
 
+enum StatusSolicitacao {
+  PENDENTE
+  APROVADA
+  RECUSADA
+
+  @@map("status_solicitacao")
+}
+
+enum TipoApontamento {
+  DOCENTE_NAO_LOCALIZADO
+  MATRICULA_DUPLICADA
+  OUTRO
+
+  @@map("tipo_apontamento")
+}
+
+enum StatusApontamento {
+  ABERTO
+  RESOLVIDO
+
+  @@map("status_apontamento")
+}
+
+enum AcaoSecretaria {
+  VISUALIZACAO
+  EXPORTACAO
+
+  @@map("acao_secretaria")
+}
+
+enum StatusImportacao {
+  PROCESSANDO
+  CONCLUIDA
+  FALHOU
+
+  @@map("status_importacao")
+}
+
+// ---------- Acesso ----------
+
 model Usuario {
-  id         String       @id @default(uuid()) @db.Uuid
-  nome       String       @db.VarChar(150)
-  email      String       @unique @db.VarChar(254)
-  senhaHash  String       @map("senha_hash")
-  papel      PapelUsuario
-  ativo      Boolean      @default(true)
-  criadoEm   DateTime     @default(now()) @map("criado_em") @db.Timestamptz
-  cursos     CoordenacaoCurso[]
-  docente    Docente?     @relation("ContaDocente")
+  id        String       @id @default(uuid()) @db.Uuid
+  nome      String       @db.VarChar(150)
+  email     String       @unique @db.VarChar(254)
+  senhaHash String       @map("senha_hash") @db.VarChar(255)
+  papel     PapelUsuario
+  ativo     Boolean      @default(true)
+  criadoEm  DateTime     @default(now()) @map("criado_em") @db.Timestamptz
+
+  cursos        CoordenacaoCurso[]
+  docente       Docente?           @relation("ContaDocente")
+  notificacoes  Notificacao[]
+  logsAcesso    LogAcessoSecretaria[]
+  historicos    HistoricoStatus[]
+
   @@map("usuario")
 }
 
+// ---------- Catálogo ----------
+
 model Curso {
-  id           String   @id @default(uuid()) @db.Uuid
-  codigo       String   @unique @db.VarChar(20)
-  nome         String   @db.VarChar(150)
-  ativo        Boolean  @default(true)
+  id     String  @id @default(uuid()) @db.Uuid
+  codigo String  @unique @db.VarChar(20)
+  nome   String  @db.VarChar(150)
+  ativo  Boolean @default(true)
+
   ofertas      Oferta[]
   coordenacoes CoordenacaoCurso[]
   docentes     DocenteCurso[]
+  logsAcesso   LogAcessoSecretaria[]
+
   @@map("curso")
 }
 
@@ -73,15 +129,18 @@ model CoordenacaoCurso {
   cursoId   String  @map("curso_id") @db.Uuid
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
   curso     Curso   @relation(fields: [cursoId], references: [id])
+
   @@id([usuarioId, cursoId])
   @@map("coordenacao_curso")
 }
 
+/// RF-001: o código da disciplina vindo do sistema principal é a chave primária
 model Disciplina {
-  codigo       String   @id @db.VarChar(20) // RF-001: chave vinda do sistema principal
+  codigo       String   @id @db.VarChar(20)
   nome         String   @db.VarChar(150)
   cargaHoraria Int      @map("carga_horaria") @db.SmallInt
   ofertas      Oferta[]
+
   @@map("disciplina")
 }
 
@@ -93,36 +152,89 @@ model Semestre {
   prazoDisponibilidade DateTime @map("prazo_disponibilidade") @db.Date
   prazoAlocacao        DateTime @map("prazo_alocacao") @db.Date
   ativo                Boolean  @default(false)
-  ofertas              Oferta[]
+
+  ofertas          Oferta[]
+  disponibilidades Disponibilidade[]
+  solicitacoes     SolicitacaoAlteracao[]
+  alocacoes        Alocacao[]
+  conflitos        Conflito[]
+
   @@map("semestre")
 }
 
+// ---------- Docentes ----------
+
 model Docente {
   id           String        @id @default(uuid()) @db.Uuid
-  codigo       String        @unique @db.VarChar(12) // DOC-000123 (default na migração SQL)
+  /// RN-009: DOC-000123, gerado pela sequência docente_seq
+  codigo       String        @unique @default(dbgenerated("('DOC-'::text || lpad((nextval('docente_seq'::regclass))::text, 6, '0'::text))")) @db.VarChar(12)
   nome         String        @db.VarChar(150)
+  /// RN-008: chave única do professor
   cpf          String        @unique @db.Char(11)
   email        String        @db.VarChar(254)
   status       StatusDocente @default(ATIVO)
   usuarioId    String?       @unique @map("usuario_id") @db.Uuid
-  usuario      Usuario?      @relation("ContaDocente", fields: [usuarioId], references: [id])
   inativadoEm  DateTime?     @map("inativado_em") @db.Timestamptz
+  inativadoPor String?       @map("inativado_por") @db.Uuid
+  criadoPor    String        @map("criado_por") @db.Uuid
   criadoEm     DateTime      @default(now()) @map("criado_em") @db.Timestamptz
-  cursos       DocenteCurso[]
-  alocacoes    Alocacao[]
-  conflitos    Conflito[]
+
+  usuario          Usuario?               @relation("ContaDocente", fields: [usuarioId], references: [id])
+  cursos           DocenteCurso[]
+  alocacoes        Alocacao[]
+  conflitos        Conflito[]
+  disponibilidades Disponibilidade[]
+  solicitacoes     SolicitacaoAlteracao[]
+  apontamentos     ApontamentoCadastral[]
+
   @@map("docente")
 }
 
 model DocenteCurso {
-  docenteId   String   @map("docente_id") @db.Uuid
-  cursoId     String   @map("curso_id") @db.Uuid
-  vinculadoEm DateTime @default(now()) @map("vinculado_em") @db.Timestamptz
-  docente     Docente  @relation(fields: [docenteId], references: [id])
-  curso       Curso    @relation(fields: [cursoId], references: [id])
+  docenteId    String   @map("docente_id") @db.Uuid
+  cursoId      String   @map("curso_id") @db.Uuid
+  vinculadoPor String   @map("vinculado_por") @db.Uuid
+  vinculadoEm  DateTime @default(now()) @map("vinculado_em") @db.Timestamptz
+  docente      Docente  @relation(fields: [docenteId], references: [id])
+  curso        Curso    @relation(fields: [cursoId], references: [id])
+
   @@id([docenteId, cursoId])
   @@map("docente_curso")
 }
+
+model Disponibilidade {
+  id         String   @id @default(uuid()) @db.Uuid
+  docenteId  String   @map("docente_id") @db.Uuid
+  semestreId String   @map("semestre_id") @db.Uuid
+  diaSemana  Int      @map("dia_semana") @db.SmallInt
+  horaInicio DateTime @map("hora_inicio") @db.Time(0)
+  horaFim    DateTime @map("hora_fim") @db.Time(0)
+  docente    Docente  @relation(fields: [docenteId], references: [id])
+  semestre   Semestre @relation(fields: [semestreId], references: [id])
+
+  @@index([docenteId, semestreId, diaSemana], map: "ix_disp_docente")
+  @@map("disponibilidade")
+}
+
+model SolicitacaoAlteracao {
+  id            String            @id @default(uuid()) @db.Uuid
+  docenteId     String            @map("docente_id") @db.Uuid
+  semestreId    String            @map("semestre_id") @db.Uuid
+  justificativa String
+  /// { incluir: [{dia, inicio, fim}], remover: [{dia, inicio, fim}] }
+  alteracao     Json
+  status        StatusSolicitacao @default(PENDENTE)
+  decididaPor   String?           @map("decidida_por") @db.Uuid
+  decididaEm    DateTime?         @map("decidida_em") @db.Timestamptz
+  motivoDecisao String?           @map("motivo_decisao")
+  criadaEm      DateTime          @default(now()) @map("criada_em") @db.Timestamptz
+  docente       Docente           @relation(fields: [docenteId], references: [id])
+  semestre      Semestre          @relation(fields: [semestreId], references: [id])
+
+  @@map("solicitacao_alteracao")
+}
+
+// ---------- Ofertas e alocações ----------
 
 model Oferta {
   id               String       @id @default(uuid()) @db.Uuid
@@ -130,61 +242,194 @@ model Oferta {
   cursoId          String       @map("curso_id") @db.Uuid
   disciplinaCodigo String       @map("disciplina_codigo") @db.VarChar(20)
   turma            String       @db.VarChar(10)
+  /// RN-001
   status           StatusOferta @default(NAO_INICIADO)
   homologadaEm     DateTime?    @map("homologada_em") @db.Timestamptz
+  homologadaPor    String?      @map("homologada_por") @db.Uuid
   versao           Int          @default(1)
-  atualizadoEm     DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz
-  semestre         Semestre     @relation(fields: [semestreId], references: [id])
-  curso            Curso        @relation(fields: [cursoId], references: [id])
-  disciplina       Disciplina   @relation(fields: [disciplinaCodigo], references: [codigo])
-  alocacoes        Alocacao[]
+  atualizadoEm     DateTime     @default(now()) @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  semestre     Semestre               @relation(fields: [semestreId], references: [id])
+  curso        Curso                  @relation(fields: [cursoId], references: [id])
+  disciplina   Disciplina             @relation(fields: [disciplinaCodigo], references: [codigo])
+  alocacoes    Alocacao[]
+  historico    HistoricoStatus[]
+  apontamentos ApontamentoCadastral[]
+  logsAcesso   LogAcessoSecretaria[]
+
   @@unique([semestreId, cursoId, disciplinaCodigo, turma])
-  @@index([semestreId, cursoId, status])
+  @@index([semestreId, cursoId, status], map: "ix_oferta_curso_status")
   @@map("oferta")
 }
 
+/// RN-003: registro explícito da junção de turmas
+model UnificacaoTurma {
+  id            String     @id @default(uuid()) @db.Uuid
+  confirmadaPor String     @map("confirmada_por") @db.Uuid
+  confirmadaEm  DateTime   @default(now()) @map("confirmada_em") @db.Timestamptz
+  observacao    String?
+  alocacoes     Alocacao[]
+
+  @@map("unificacao_turma")
+}
+
+/// Uma aula semanal da oferta. Campos nulos = Rascunho (RN-011).
 model Alocacao {
   id                  String    @id @default(uuid()) @db.Uuid
   ofertaId            String    @map("oferta_id") @db.Uuid
   semestreId          String    @map("semestre_id") @db.Uuid
   docenteId           String?   @map("docente_id") @db.Uuid
   diaSemana           Int?      @map("dia_semana") @db.SmallInt
-  horaInicio          DateTime? @map("hora_inicio") @db.Time
-  horaFim             DateTime? @map("hora_fim") @db.Time
+  horaInicio          DateTime? @map("hora_inicio") @db.Time(0)
+  horaFim             DateTime? @map("hora_fim") @db.Time(0)
   unificacaoId        String?   @map("unificacao_id") @db.Uuid
+  /// RN-015: alocação fora da disponibilidade confirmada pelo coordenador
   foraDisponibilidade Boolean   @default(false) @map("fora_disponibilidade")
-  oferta              Oferta    @relation(fields: [ofertaId], references: [id], onDelete: Cascade)
-  docente             Docente?  @relation(fields: [docenteId], references: [id])
-  conflitos           ConflitoAlocacao[]
-  @@index([docenteId, semestreId, diaSemana]) // Engine de Conflitos (RNF-001)
+  criadoPor           String    @map("criado_por") @db.Uuid
+  criadoEm            DateTime  @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm        DateTime  @default(now()) @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  oferta     Oferta             @relation(fields: [ofertaId], references: [id], onDelete: Cascade)
+  semestre   Semestre           @relation(fields: [semestreId], references: [id])
+  docente    Docente?           @relation(fields: [docenteId], references: [id])
+  unificacao UnificacaoTurma?   @relation(fields: [unificacaoId], references: [id])
+  conflitos  ConflitoAlocacao[]
+  sugestoes  SugestaoIa[]
+
   @@map("alocacao")
 }
 
 model Conflito {
-  id         String           @id @default(uuid()) @db.Uuid
-  semestreId String           @map("semestre_id") @db.Uuid
-  docenteId  String           @map("docente_id") @db.Uuid
-  diaSemana  Int              @map("dia_semana") @db.SmallInt
-  horaInicio DateTime         @map("hora_inicio") @db.Time
-  horaFim    DateTime         @map("hora_fim") @db.Time
-  status     StatusConflito   @default(ABERTO)
-  origem     OrigemDeteccao
-  abertoEm   DateTime         @default(now()) @map("aberto_em") @db.Timestamptz
-  resolvidoEm DateTime?       @map("resolvido_em") @db.Timestamptz
-  docente    Docente          @relation(fields: [docenteId], references: [id])
-  alocacoes  ConflitoAlocacao[]
+  id           String         @id @default(uuid()) @db.Uuid
+  semestreId   String         @map("semestre_id") @db.Uuid
+  docenteId    String         @map("docente_id") @db.Uuid
+  diaSemana    Int            @map("dia_semana") @db.SmallInt
+  horaInicio   DateTime       @map("hora_inicio") @db.Time(0)
+  horaFim      DateTime       @map("hora_fim") @db.Time(0)
+  status       StatusConflito @default(ABERTO)
+  /// RN-004: validação síncrona ou rotina assíncrona
+  origem       OrigemDeteccao
+  abertoEm     DateTime       @default(now()) @map("aberto_em") @db.Timestamptz
+  resolvidoEm  DateTime?      @map("resolvido_em") @db.Timestamptz
+  resolvidoPor String?        @map("resolvido_por") @db.Uuid
+
+  semestre  Semestre           @relation(fields: [semestreId], references: [id])
+  docente   Docente            @relation(fields: [docenteId], references: [id])
+  alocacoes ConflitoAlocacao[]
+  sugestoes SugestaoIa[]
+
   @@map("conflito")
 }
 
+/// RN-012: N cursos por conflito
 model ConflitoAlocacao {
   conflitoId String   @map("conflito_id") @db.Uuid
   alocacaoId String   @map("alocacao_id") @db.Uuid
   conflito   Conflito @relation(fields: [conflitoId], references: [id], onDelete: Cascade)
   alocacao   Alocacao @relation(fields: [alocacaoId], references: [id], onDelete: Cascade)
+
   @@id([conflitoId, alocacaoId])
   @@map("conflito_alocacao")
 }
 
-// Demais tabelas (disponibilidade, solicitacao_alteracao, unificacao_turma, sugestao_ia,
-// apontamento_cadastral, historico_status, log_acesso_secretaria, notificacao, importacao)
-// seguem o mesmo padrão e serão adicionadas na Macro Entrega 3 a partir de database/schema.sql.
+/// RF-019
+model SugestaoIa {
+  id           String    @id @default(uuid()) @db.Uuid
+  conflitoId   String    @map("conflito_id") @db.Uuid
+  alocacaoId   String    @map("alocacao_id") @db.Uuid
+  /// [{diaSemana, inicio, fim, pontuacao, motivo, criterios}]
+  candidatos   Json
+  indiceAceito Int?      @map("indice_aceito") @db.SmallInt
+  criadaEm     DateTime  @default(now()) @map("criada_em") @db.Timestamptz
+  respondidaEm DateTime? @map("respondida_em") @db.Timestamptz
+  conflito     Conflito  @relation(fields: [conflitoId], references: [id], onDelete: Cascade)
+  alocacao     Alocacao  @relation(fields: [alocacaoId], references: [id], onDelete: Cascade)
+
+  @@map("sugestao_ia")
+}
+
+// ---------- Secretaria ----------
+
+/// RN-013
+model ApontamentoCadastral {
+  id          String            @id @default(uuid()) @db.Uuid
+  ofertaId    String            @map("oferta_id") @db.Uuid
+  docenteId   String            @map("docente_id") @db.Uuid
+  tipo        TipoApontamento
+  descricao   String
+  status      StatusApontamento @default(ABERTO)
+  criadoPor   String            @map("criado_por") @db.Uuid
+  criadoEm    DateTime          @default(now()) @map("criado_em") @db.Timestamptz
+  resolvidoEm DateTime?         @map("resolvido_em") @db.Timestamptz
+  oferta      Oferta            @relation(fields: [ofertaId], references: [id])
+  docente     Docente           @relation(fields: [docenteId], references: [id])
+
+  @@map("apontamento_cadastral")
+}
+
+// ---------- Auditoria (somente inclusão — triggers na migração) ----------
+
+/// RN-001 / RF-018
+model HistoricoStatus {
+  id             BigInt        @id @default(autoincrement())
+  ofertaId       String        @map("oferta_id") @db.Uuid
+  statusAnterior StatusOferta? @map("status_anterior")
+  statusNovo     StatusOferta  @map("status_novo")
+  motivo         String        @db.VarChar(200)
+  numeroChamado  String?       @map("numero_chamado") @db.VarChar(30)
+  usuarioId      String?       @map("usuario_id") @db.Uuid
+  ocorridoEm     DateTime      @default(now()) @map("ocorrido_em") @db.Timestamptz
+  oferta         Oferta        @relation(fields: [ofertaId], references: [id])
+  usuario        Usuario?      @relation(fields: [usuarioId], references: [id])
+
+  @@index([ofertaId, ocorridoEm], map: "ix_hist_oferta")
+  @@map("historico_status")
+}
+
+/// RN-007
+model LogAcessoSecretaria {
+  id         BigInt         @id @default(autoincrement())
+  usuarioId  String         @map("usuario_id") @db.Uuid
+  acao       AcaoSecretaria
+  cursoId    String         @map("curso_id") @db.Uuid
+  ofertaId   String?        @map("oferta_id") @db.Uuid
+  ip         String?        @db.Inet
+  ocorridoEm DateTime       @default(now()) @map("ocorrido_em") @db.Timestamptz
+  usuario    Usuario        @relation(fields: [usuarioId], references: [id])
+  curso      Curso          @relation(fields: [cursoId], references: [id])
+  oferta     Oferta?        @relation(fields: [ofertaId], references: [id])
+
+  @@index([cursoId, ocorridoEm], map: "ix_log_curso")
+  @@map("log_acesso_secretaria")
+}
+
+// ---------- Notificações e importação ----------
+
+model Notificacao {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tipo      String    @db.VarChar(40)
+  titulo    String    @db.VarChar(150)
+  mensagem  String
+  link      String?   @db.VarChar(300)
+  lidaEm    DateTime? @map("lida_em") @db.Timestamptz
+  criadaEm  DateTime  @default(now()) @map("criada_em") @db.Timestamptz
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id])
+
+  @@map("notificacao")
+}
+
+/// RF-001
+model Importacao {
+  id           String           @id @default(uuid()) @db.Uuid
+  arquivoNome  String           @map("arquivo_nome") @db.VarChar(255)
+  status       StatusImportacao @default(PROCESSANDO)
+  linhasTotal  Int              @default(0) @map("linhas_total")
+  linhasOk     Int              @default(0) @map("linhas_ok")
+  linhasErro   Int              @default(0) @map("linhas_erro")
+  erros        Json?
+  executadaPor String           @map("executada_por") @db.Uuid
+  criadaEm     DateTime         @default(now()) @map("criada_em") @db.Timestamptz
+
+  @@map("importacao")
+}
