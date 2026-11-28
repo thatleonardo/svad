@@ -1,6 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
+import { PapelUsuario } from '@prisma/client';
+import { percorrer } from '../interceptors/mascara-cpf.interceptor';
 
 /** Converte qualquer erro no formato único { codigo, mensagem, detalhes }. */
 @Catch()
@@ -10,11 +12,14 @@ export class FiltroErros implements ExceptionFilter {
   catch(erro: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
     if (!res || typeof res.status !== 'function') return; // contexto WebSocket
+    // DEF-01: os detalhes de erro também passam pela máscara de CPF (RNF-006)
+    const req = host.switchToHttp().getRequest<Request & { usuario?: { papel: PapelUsuario } }>();
+    const completo = req?.usuario?.papel === PapelUsuario.SECRETARIA;
 
     if (erro instanceof HttpException) {
       const corpo = erro.getResponse();
       if (typeof corpo === 'object' && corpo && 'codigo' in corpo) {
-        return res.status(erro.getStatus()).json(corpo);
+        return res.status(erro.getStatus()).json(percorrer(corpo, completo));
       }
       const msg = typeof corpo === 'string' ? corpo : (corpo as { message?: string | string[] }).message;
       return res.status(erro.getStatus()).json({
