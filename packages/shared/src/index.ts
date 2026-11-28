@@ -21,6 +21,16 @@ export type CodigoErro =
   | 'CONFLITO_HOMOLOGADO'
   | 'UNIFICACAO_NECESSARIA'
   | 'DOCENTE_INATIVO'
+  | 'DOCENTE_NAO_VINCULADO'
   | 'FORA_DISPONIBILIDADE'
   | 'OFERTA_HOMOLOGADA'
-  | 'CPF_JA_CADASTRADO';
+  | 'HOMOLOGACAO_BLOQUEADA'
+  | 'CPF_INVALIDO'
+  | 'CPF_JA_CADASTRADO'
+  | 'PRAZO_ENCERRADO'
+  | 'FORA_DO_ESCOPO'
+  | 'CREDENCIAIS_INVALIDAS'
+  | 'ARQUIVO_INVALIDO'
+  | 'SEM_SEMESTRE_ATIVO';
+
+export const NOMES_DIA = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const;

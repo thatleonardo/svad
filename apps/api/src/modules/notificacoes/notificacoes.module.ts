@@ -1,12 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { NotificacoesController } from './notificacoes.controller';
+import { NotificacoesService } from './notificacoes.service';
 
-/**
- * Módulo Notificacoes — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: notificacoes.controller.ts → notificacoes.service.ts → notificacoes.repository.ts, dto/, notificacoes.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** RF-025: central de notificações. O gateway WebSocket é registrado no módulo de tempo real. */
+@Global()
+@Module({ controllers: [NotificacoesController], providers: [NotificacoesService], exports: [NotificacoesService] })
 export class NotificacoesModule {}

@@ -1,12 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ImportacaoController } from './importacao.controller';
+import { ImportacaoService } from './importacao.service';
 
-/**
- * Módulo Importacao — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: importacao.controller.ts → importacao.service.ts → importacao.repository.ts, dto/, importacao.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Carga inicial do sistema acadêmico principal (RF-001). */
+@Module({ controllers: [ImportacaoController], providers: [ImportacaoService] })
 export class ImportacaoModule {}
