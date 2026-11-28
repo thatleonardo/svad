@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="{{BASE}}">
+<title>{{TITLE}}</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  /* Layout inspirado na ABNT (NBR 14724): A4, margens 3 cm (sup./esq.) e 2 cm (inf./dir.),
+     Arial 12 pt, entrelinha 1,5; tabelas, legendas e notas em 10 pt. */
+  @page { size: A4; margin: 30mm 20mm 20mm 30mm; }
+  @page cover { margin: 0; }
+  @page land { size: A4 landscape; margin: 25mm 20mm 18mm 25mm; }
+  .fig.land { page: land; break-before: page; break-after: page; }
+  .fig.land .mermaid svg { max-height: 126mm; max-width: 100%; }
+  .fig.land h2, .fig.land h3, .fig.land h4 { text-align: left; margin-top: 0; }
+  :root {
+    --ink: #1d232b; --muted: #5d6673; --line: #cfd6df; --soft: #f2f4f7;
+    --brand: #17406b; --brand-2: #2f6fae; --brand-soft: #e8eff7;
+    --gray: #7d8794; --yellow: #c99400; --orange: #d4661a; --green: #2b8152;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--ink); font-size: 12pt; line-height: 1.5; }
+
+  /* ---------- Capa ---------- */
+  .cover { page: cover; width: 210mm; height: 296mm; position: relative; overflow: hidden;
+           display: flex; flex-direction: column; text-align: center; page-break-after: always; }
+  .cover .band { height: 12mm; background: var(--brand); }
+  .cover .band2 { height: 2.5mm; background: var(--brand-2); }
+  .cover .inner { flex: 1; display: flex; flex-direction: column; padding: 18mm 25mm 16mm; }
+  .cover .inst { font-weight: 700; font-size: 13pt; letter-spacing: .04em; text-transform: uppercase; }
+  .cover .course { font-size: 11pt; color: var(--muted); margin-top: 1.5mm; }
+  .cover .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .cover .kicker { color: var(--brand-2); font-weight: 700; font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; }
+  .cover h1 { font-size: 24pt; line-height: 1.2; color: var(--brand); margin: 5mm 0 3mm; }
+  .cover .project { font-size: 12.5pt; color: var(--muted); }
+  .cover .rule { width: 30mm; height: 1.2mm; background: var(--brand-2); margin: 9mm auto; border-radius: 1mm; }
+  .cover .pname { font-size: 11pt; margin-bottom: 5mm; }
+  .cover .pname b { color: var(--brand); }
+  .cover table.team { margin: 0 auto; width: 120mm; font-size: 10.5pt; }
+  .cover table.team td { text-align: left; }
+  .cover .prof { margin-top: 6mm; font-size: 10.5pt; color: var(--muted); }
+  .cover .place { font-weight: 700; font-size: 11.5pt; text-transform: uppercase; letter-spacing: .04em; }
+  .cover .place span { display: block; font-weight: 400; }
+
+  /* ---------- Sumário ---------- */
+  .toc { page-break-after: always; }
+  .toc .t { text-align: center; font-weight: 700; font-size: 12pt; letter-spacing: .06em; margin: 0 0 8mm; color: var(--brand); }
+  .toc .row { display: flex; align-items: baseline; gap: 2mm; line-height: 1.5; }
+  .toc .row .lbl { flex: 0 1 auto; }
+  .toc .row .dots { flex: 1; border-bottom: 1px dotted #8b95a3; transform: translateY(-1.2mm); min-width: 6mm; }
+  .toc .row .pg { flex: 0 0 auto; min-width: 7mm; text-align: right; }
+  .toc .l2 { font-weight: 700; text-transform: uppercase; margin-top: 2.5mm; }
+  .toc .l3 { padding-left: 8mm; font-size: 11pt; }
+
+  /* ---------- Corpo ---------- */
+  #content > h1:first-child { display: none; }  /* o título já está na capa */
+  h2, h3, h4 { color: var(--brand); line-height: 1.3; break-after: avoid; page-break-after: avoid; position: relative; }
+  h2 { font-size: 12.5pt; text-transform: uppercase; letter-spacing: .02em; margin: 12mm 0 4mm;
+       padding-bottom: 1.5mm; border-bottom: 1.6px solid var(--brand); }
+  #content h2.first { margin-top: 0; }
+  h2.newpage { break-before: page; margin-top: 0; }
+  h3 { font-size: 12pt; margin: 7mm 0 2.5mm; }
+  h4 { font-size: 12pt; font-style: italic; color: var(--ink); margin: 5mm 0 2mm; }
+  .mk { position: absolute; left: 0; top: 0; font-size: 1px; color: #fff; line-height: 1px;
+        letter-spacing: 0; text-transform: none; }
+  p { margin: 0 0 3mm; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 3.5mm; padding-left: 7mm; } li { margin: .8mm 0; text-align: justify; }
+  strong { color: #10161d; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.5mm; font-size: 10pt; line-height: 1.3; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { background: var(--brand); color: #fff; text-align: left; font-weight: 700; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; vertical-align: top; text-align: left; }
+  th { border-color: var(--brand); }
+  tbody tr:nth-child(even) td { background: #f7f9fb; }
+
+  .tbl { margin-bottom: 5mm; }
+  .cod { white-space: nowrap; }
+  .cap { font-size: 10pt; line-height: 1.3; margin: 5mm 0 1.5mm; text-align: center; break-after: avoid; page-break-after: avoid; }
+  .cap b { color: var(--brand); }
+  .src { font-size: 9pt; color: var(--muted); margin: 0 0 5mm; text-align: center; }
+  .tbl .cap, .tbl + .src { text-align: left; }
+
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--soft);
+         padding: .2mm 1mm; border-radius: 2px; }
+  pre { background: var(--soft); border: 1px solid var(--line); border-left: 3px solid var(--brand-2);
+        padding: 3mm; font-size: 8.3pt; line-height: 1.4; white-space: pre-wrap; margin: 0 0 4mm; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote { margin: 4mm 0; padding: 3mm 4mm; background: var(--brand-soft); border-left: 4px solid var(--brand-2);
+               font-size: 11pt; break-inside: avoid; }
+  blockquote p:last-child { margin: 0; }
+  .fig { text-align: center; break-inside: avoid; page-break-inside: avoid; margin-bottom: 5mm; }
+  .mermaid svg { max-width: 100%; height: auto; max-height: 205mm; }
+  img { max-width: 100%; border: 1px solid var(--line); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 6mm 0; }
+  .st { display: inline-block; padding: 0 2mm; border-radius: 99px; font-size: 9pt; font-weight: 700; color: #fff; line-height: 1.6; white-space: nowrap; }
+  .st.cinza { background: var(--gray); } .st.amarelo { background: var(--yellow); }
+  .st.laranja { background: var(--orange); } .st.verde { background: var(--green); }
+  .refs p { text-align: left; margin-bottom: 4mm; line-height: 1.25; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div class="band"></div><div class="band2"></div>
+  <div class="inner">
+    <div>
+      <div class="inst">{{INSTITUICAO}}</div>
+      {{COURSE_LINE}}
+    </div>
+    <div class="mid">
+      <div class="kicker">{{PHASE_KICKER}}</div>
+      <h1>{{TITLE}}</h1>
+      <div class="project">{{PHASE}}</div>
+      <div class="rule"></div>
+      <div class="pname">Projeto: <b>{{PROJECT}}</b></div>
+      <table class="team">
+        <thead><tr><th>Integrante</th><th>Matrícula</th></tr></thead>
+        <tbody>{{TEAM_ROWS}}</tbody>
+      </table>
+      {{PROF_LINE}}
+    </div>
+    <div class="place">{{CIDADE}}<span>{{ANO}}</span></div>
+  </div>
+</section>
+<section class="toc" id="toc"></section>
+<main id="content"></main>
+<script id="md" type="application/json">{{MARKDOWN_JSON}}</script>
+<script>
+  const TOC_PAGES = {{TOC_PAGES}};
+  const YEAR = '{{ANO}}';
+  const md = JSON.parse(document.getElementById('md').textContent);
+  const content = document.getElementById('content');
+  content.innerHTML = marked.parse(md);
+
+  // ---- títulos: "1." -> "1" (padrão ABNT) e marcadores invisíveis p/ localizar a página no PDF
+  const heads = [...content.querySelectorAll('h2, h3')];
+  heads.forEach((h, i) => {
+    h.innerHTML = h.innerHTML.replace(/^(\d+)\.\s/, '$1 ');
+    h.dataset.toc = i;
+    h.insertAdjacentHTML('afterbegin', `<span class="mk">@@H${i}@@</span>`);
+  });
+  const firstH2 = content.querySelector('h2'); if (firstH2) firstH2.classList.add('first');
+  // Referências começam em página nova
+  content.querySelectorAll('h2').forEach(h => {
+    if (/Refer[eê]ncias/i.test(h.textContent)) h.classList.add('newpage');
+  });
+
+  // ---- sumário
+  const toc = document.getElementById('toc');
+  toc.innerHTML = '<div class="t">SUMÁRIO</div>' + heads.map((h, i) => {
+    const label = h.textContent.replace(/@@H\d+@@/, '').trim();
+    const pg = TOC_PAGES[i] ?? '00';
+    return `<div class="row ${h.tagName === 'H2' ? 'l2' : 'l3'}"><span class="lbl">${label}</span><span class="dots"></span><span class="pg">${pg}</span></div>`;
+  }).join('');
+
+  const nearestHeading = (el) => {
+    let n = el;
+    while (n) {
+      let p = n.previousElementSibling;
+      while (p) { if (/^H[2-4]$/.test(p.tagName)) return p.textContent.replace(/@@H\d+@@/, '').replace(/^[\d.]+\s*/, '').trim(); p = p.previousElementSibling; }
+      n = n.parentElement; if (n === content) break;
+    }
+    return '';
+  };
+  // "Fonte:" só aparece quando há fonte concreta (ex.: title da imagem: ![alt](img.png "Autor, ano"))
+  const src = (t) => t ? `<div class="src">Fonte: ${t}</div>` : '';
+
+  // ---- legenda explícita: parágrafo "Figura: ..." ou "Quadro: ..." logo antes do elemento
+  const takeCaption = (el, kind) => {
+    const p = el.previousElementSibling;
+    if (p && p.tagName === 'P' && p.textContent.startsWith(kind + ':')) {
+      const t = p.textContent.slice(kind.length + 1).trim(); p.remove(); return t;
+    }
+    return null;
+  };
+
+  // ---- figuras (mermaid e imagens)
+  let fig = 0;
+  content.querySelectorAll('pre code.language-mermaid').forEach(code => {
+    const pre = code.parentElement;
+    const title = takeCaption(pre, 'Figura') || nearestHeading(pre);
+    const wrap = document.createElement('div');
+    wrap.className = 'fig';
+    fig++;
+    wrap.innerHTML = `<div class="cap"><b>Figura ${fig}</b> – ${title}</div><div class="mermaid"></div>`;
+    wrap.querySelector('.mermaid').textContent = code.textContent;
+    pre.replaceWith(wrap);
+  });
+  content.querySelectorAll('p > img:only-child').forEach(img => {
+    const p = img.parentElement;
+    const title = takeCaption(p, 'Figura') || img.alt || nearestHeading(p);
+    fig++;
+    const wrap = document.createElement('div');
+    wrap.className = 'fig';
+    wrap.innerHTML = `<div class="cap"><b>Figura ${fig}</b> – ${title}</div>`;
+    wrap.appendChild(img);
+    wrap.insertAdjacentHTML('beforeend', src(img.title));
+    p.replaceWith(wrap);
+  });
+
+  // ---- quadros (tabelas)
+  let q = 0;
+  content.querySelectorAll('table').forEach(t => {
+    if (t.closest('.cover')) return;
+    const title = takeCaption(t, 'Quadro') || nearestHeading(t);
+    q++;
+    const wrap = document.createElement('div');
+    wrap.className = 'tbl';
+    t.replaceWith(wrap);
+    wrap.innerHTML = `<div class="cap"><b>Quadro ${q}</b> – ${title}</div>`;
+    wrap.appendChild(t);
+  });
+
+  // ---- códigos (US-10, RF-001, RNF-012, PB-03, UC03, ADR-01...) nunca quebram no hífen
+  const CODIGO = /\b(?:US|RN|RF|RNF|PB|UC|ADR|CF|DOC)-?\d+\b/g;
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  const alvos = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (CODIGO.test(n.nodeValue) && !n.parentElement.closest('pre, code, .mermaid')) alvos.push(n);
+    CODIGO.lastIndex = 0;
+  }
+  alvos.forEach(n => {
+    const span = document.createElement('span');
+    span.innerHTML = n.nodeValue.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+      .replace(CODIGO, m => `<span class="cod">${m}</span>`);
+    n.replaceWith(...span.childNodes);
+  });
+
+  // ---- referências: parágrafos com recuo zero e alinhados à esquerda
+  content.querySelectorAll('h2').forEach(h => {
+    if (/Refer[eê]ncias/i.test(h.textContent)) {
+      const box = document.createElement('div'); box.className = 'refs';
+      let s = h.nextElementSibling; const items = [];
+      while (s && s.tagName !== 'H2') { items.push(s); s = s.nextElementSibling; }
+      items.forEach(i => box.appendChild(i)); h.after(box);
+    }
+  });
+
+  mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'loose',
+    // fonte local: o mermaid mede os textos na hora; web font ainda carregando corta os rótulos
+    fontFamily: 'Arial, Helvetica, sans-serif', fontSize: 14,
+    themeVariables: { primaryColor: '#e8eff7', primaryBorderColor: '#17406b', primaryTextColor: '#1d232b',
+      lineColor: '#4a5a6c', secondaryColor: '#f2f4f7', tertiaryColor: '#fbfcfd', fontSize: '14px',
+      clusterBkg: '#f7f9fb', clusterBorder: '#9fb3c8', noteBkgColor: '#fff8e1', noteBorderColor: '#c99400' },
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+    er: { useMaxWidth: true }, sequence: { useMaxWidth: true, mirrorActors: false } });
+  // Diagramas largos (que ficariam pequenos demais em retrato) vão para página paisagem.
+  mermaid.run({ querySelector: '.mermaid' }).then(() => {
+    document.querySelectorAll('.fig .mermaid svg').forEach(svg => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!vb || !vb.width) return;
+      const escalaRetrato = Math.min(1, 600 / vb.width, 775 / vb.height); // ~160 mm x 205 mm em px
+      if (escalaRetrato < 0.42 && vb.width / vb.height > 1.3) {
+        const fig = svg.closest('.fig');
+        fig.classList.add('land');
+        // títulos imediatamente antes do diagrama vão junto para a página paisagem (sem título órfão)
+        let prev = fig.previousElementSibling;
+        while (prev && /^H[2-4]$/.test(prev.tagName)) {
+          const p = prev.previousElementSibling;
+          fig.prepend(prev);
+          prev = p;
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "instituicao": "UNIFACISA",
+  "curso": "",
+  "disciplina": "",
+  "professor": "",
+  "cidade": "Campina Grande",
+  "ano": "2026",
+  "repositorio": "https://github.com/thatleonardo/svad",
+  "projeto": "SVAD — Sistema de Validação e Alocação Docente sem Conflitos",
+  "equipe": [
+    ["Bruna Suassuna Oliveira", "2515050010"],
+    ["Leonardo de Aguiar Silva Ramalho", "2515050011"]
+  ]
+}
