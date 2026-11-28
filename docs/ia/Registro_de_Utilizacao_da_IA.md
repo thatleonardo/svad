@@ -21,9 +21,9 @@ O GitHub Copilot, previsto no Plano de Utilização de IA para as Fases 3 e 4, *
 Os princípios vêm do Plano de Utilização de IA (Macro Entrega 1):
 
 1. **A IA propõe, a equipe decide.** Escopo, arquitetura, publicação e autoria dos commits foram aprovados pelo usuário antes da execução.
-2. **Nada entra sem verificação.** Todo código gerado passou por compilação, lint, testes automatizados e, nas telas, inspeção no navegador.
+2. **Nada entra sem verificação.** Todo código gerado passou por compilação, lint, testes automatizados, inspeção no navegador (telas) e pelo teste de fumaça dos contêineres no CI.
 3. **Nenhum dado pessoal real.** O cenário de demonstração e os testes usam apenas dados fictícios (CPFs gerados pelo algoritmo de dígitos verificadores).
-4. **Transparência.** Os defeitos encontrados no código gerado foram registrados e corrigidos em commits identificados (DEF-01 a DEF-08).
+4. **Transparência.** Os defeitos encontrados no código gerado foram registrados e corrigidos em commits identificados (DEF-01 a DEF-09).
 
 ## 2. Como a IA foi orientada
 
@@ -87,6 +87,7 @@ O código gerado pela IA foi validado em cinco camadas. Os números são da exec
 | Testes unitários | Jest / Vitest | 46 testes (shared, API, web) |
 | Testes de integração | Jest + Supertest + PostgreSQL real | 23 casos (CT-01 a CT-19), estáveis em 5 execuções seguidas |
 | Inspeção no navegador | Agente operando o navegador embutido com as contas de demonstração | Fluxos de coordenador, professor e Gestão conferidos; DEF-05 encontrado |
+| Contêineres | Job `docker` do CI: `docker compose up` completo + teste de fumaça | 5 serviços saudáveis após corrigir o DEF-09 |
 
 ### 4.1 Erros, inconsistências e vulnerabilidades encontrados no código gerado
 
@@ -100,8 +101,9 @@ O código gerado pela IA foi validado em cinco camadas. Os números são da exec
 | **DEF-06** (confiabilidade) | Encerramento da API travava com o Redis fora do ar | Testes que não terminavam | `fecharRedis()` com desconexão e tempo limite |
 | **DEF-07** (interface/teste) | Ordenação das aulas instável (empate de `criadoEm`) | Falha intermitente ao repetir a suíte | Desempate por `id` |
 | **DEF-08** (confiabilidade) | Verificação assíncrona sobrevivia ao encerramento e causava *deadlock* | Erro 40P01 ao repetir a suíte | Timers cancelados e execuções aguardadas ao encerrar |
+| **DEF-09** (implantação) | Dockerfiles gerados sem considerar que o `postinstall` da raiz roda no `npm ci` e que o `tsconfig` da API estende o da raiz | Job `docker` do CI (não havia Docker local) | Ordem de cópia corrigida e `tsconfig.base.json` incluído (PR #1) |
 
-**Lição:** metade dos defeitos (DEF-02, DEF-06, DEF-07, DEF-08) só apareceu ao **executar o sistema e repetir os testes**. Revisar o código por leitura não teria encontrado esses defeitos. Isso confirma a regra 2 do Plano de IA.
+**Lição:** a maioria dos defeitos (DEF-02, DEF-06, DEF-07, DEF-08, DEF-09) só apareceu ao **executar o sistema, repetir os testes ou rodar o ambiente real de contêineres**. Revisar o código por leitura não teria encontrado esses defeitos. Isso confirma a regra 2 do Plano de IA.
 
 ### 4.2 Verificações de segurança
 
@@ -161,7 +163,7 @@ O defeito também existia em produção: um `docker compose stop` ficaria espera
 
 ## 9. Limitações e próximos passos
 
-- A instalação do WSL 2, necessária ao Docker Desktop, depende de reinicialização e ficou com a equipe. Até lá, o `docker compose` é validado pelo CI.
+- A instalação do WSL 2, necessária ao Docker Desktop, depende de reinicialização e ficou com a equipe. Até lá, o `docker compose` é validado pelo CI, que já passa com os 5 serviços saudáveis.
 - Para a Macro Entrega 4: implantação, teste de carga (RNF-011), testes ponta a ponta no navegador e o Relatório de Utilização de IA, que consolida este registro com as Fases 1 a 4.
 - O diário contínuo de prompts segue em `docs/ia/registro-de-prompts.md`.
 
