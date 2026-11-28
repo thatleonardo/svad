@@ -36,18 +36,25 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/v1/saude"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
 
   worker:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     command: ["node", "dist/worker.js"]
     environment: *env
     depends_on:
-      api: { condition: service_started }
+      api: { condition: service_healthy }
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     ports: ["8080:80"]
-    depends_on: [api]
+    depends_on:
+      api: { condition: service_healthy }
 
 volumes:
   pgdata:
