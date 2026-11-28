@@ -2,7 +2,7 @@
 FROM node:20-alpine AS build
 RUN apk add --no-cache openssl
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json tsconfig.base.json ./
 # o postinstall da raiz compila o pacote compartilhado e gera o cliente Prisma: os dois precisam existir antes do npm ci
 COPY packages/shared packages/shared
 COPY apps/api/package.json apps/api/
