@@ -12,7 +12,8 @@ export const incluirOferta = {
   disciplina: true,
   curso: { select: { id: true, codigo: true, nome: true } },
   alocacoes: {
-    orderBy: [{ criadoEm: 'asc' }],
+    // DEF-07: aulas criadas juntas têm o mesmo criadoEm; o id desempata e a ordem fica estável
+    orderBy: [{ criadoEm: 'asc' }, { id: 'asc' }],
     include: {
       docente: { select: { id: true, codigo: true, nome: true, status: true } },
       conflitos: { where: { conflito: { status: StatusConflito.ABERTO } }, select: { conflitoId: true } },

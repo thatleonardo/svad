@@ -14,3 +14,4 @@ test-results/
 .claude/
 docs/fase-1/original/
 *.novo.pdf
+*.tsbuildinfo

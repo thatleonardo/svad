@@ -2,7 +2,8 @@
 // Triggers de auditoria, sequência do código do docente e índices parciais estão nas migrações SQL.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {

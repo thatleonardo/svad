@@ -58,7 +58,8 @@ export default function Disponibilidade() {
   const alternar = (dia: number, i: number) => {
     if (!d.prazoAberto) return setSolicitar(true);
     const n = new Set(marcados);
-    n.has(chave(dia, i)) ? n.delete(chave(dia, i)) : n.add(chave(dia, i));
+    if (n.has(chave(dia, i))) n.delete(chave(dia, i));
+    else n.add(chave(dia, i));
     setMarcados(n);
     salvar.mutate(n);
   };

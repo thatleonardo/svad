@@ -1,68 +1,121 @@
 # SVAD — Sistema de Validação e Alocação Docente sem Conflitos
 
-Plataforma web que valida **em tempo real** a alocação de professores em disciplinas e impede choques de horário entre cursos. Projeto acadêmico (Vibe Coding Project) desenvolvido com apoio de IA.
+Plataforma web que valida **em tempo real** a alocação de professores em disciplinas e impede choques de horário entre cursos. Coordenadores montam a grade, professores declaram disponibilidade, a Secretaria consulta as ofertas homologadas (com auditoria) e a Gestão acompanha o semestre. Quando há conflito, um motor de sugestão indica horários alternativos viáveis.
 
-| Status | Fase |
+Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja [Registro de Utilização da IA](docs/ia/Registro_de_Utilização_da_IA.pdf).
+
+| Macro entrega | Situação |
 |---|---|
-| ✅ | Macro Entrega 1: Concepção, Planejamento e Engenharia de Requisitos |
-| ✅ | Macro Entrega 2: Arquitetura, Modelagem e Prototipação |
-| ⏳ | Macro Entrega 3 |
-| ⏳ | Macro Entrega 4 |
+| 1 · Concepção e requisitos | ✅ [`entregas/fase-1`](entregas/fase-1) |
+| 2 · Arquitetura, modelagem e protótipos | ✅ [`entregas/fase-2`](entregas/fase-2) |
+| 3 · Desenvolvimento, integração e qualidade | ✅ código, [`TestCasePlan.md`](TestCasePlan.md), [Registro de IA](docs/ia/Registro_de_Utilização_da_IA.pdf) |
+| 4 · Implantação e apresentação | ⏳ |
 
-## Stack
+---
 
-React 18 + TypeScript + Vite · NestJS 10 (Node 20) · PostgreSQL 16 + Prisma · Redis 7 + BullMQ · Socket.IO · Docker Compose · GitHub Actions
+## Instalação e execução
 
-## Estrutura
+### Opção 1: Docker (recomendado)
+
+Pré-requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/). No Windows, ele exige o WSL 2 (`wsl --install` num terminal de administrador e reinício).
+
+```bash
+git clone https://github.com/thatleonardo/svad.git
+cd svad
+docker compose up --build
+```
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação web | http://localhost:8080 |
+| API + documentação Swagger | http://localhost:3000/api/docs |
+| Saúde da API | http://localhost:3000/api/v1/saude |
+
+Na primeira subida a API aplica as migrações e cria o **cenário de demonstração** (dados fictícios). O ambiente sobe 5 contêineres: `db` (PostgreSQL 16), `redis`, `api`, `worker` (verificação assíncrona de concorrência) e `web` (Nginx).
+
+### Contas de demonstração
+
+Senha de todas: **`svad123`** (dados fictícios).
+
+| Perfil | E-mail | O que testar |
+|---|---|---|
+| Coordenação (Eng. de Software) | `marina.souza@svad.edu.br` | Grade, alocação, conflito com sugestões da IA, unificação, homologação, docentes por CPF |
+| Coordenação (Ciência da Computação) | `joao.ferreira@svad.edu.br` | O outro lado do conflito com Eng. de Software |
+| Professor(a) | `ana.lima@svad.edu.br` | Disponibilidade, agenda, notificações de conflito |
+| Secretaria Acadêmica | `carlos.mendes@svad.edu.br` | Ofertas homologadas, exportação, apontamento, inativação |
+| Gestão Acadêmica | `helena.prado@svad.edu.br` | Dashboard, prazos, auditoria, importação |
+
+**Roteiro rápido:** entre como Marina → *Conflitos* → abra o conflito da Ana Lima → aplique uma sugestão da IA. Depois entre como Ana e veja a notificação e a agenda.
+
+### Opção 2: desenvolvimento local (sem Docker)
+
+Pré-requisitos: Node.js 20+ e um PostgreSQL 16 acessível (o Redis é opcional: sem ele, a fila roda no próprio processo da API).
+
+```bash
+npm install                                    # instala e gera o cliente Prisma
+cp apps/api/.env.example apps/api/.env         # ajuste DATABASE_URL; deixe REDIS_URL vazio se não houver Redis
+npm run db:migrate && npm run db:seed
+npm run dev:api                                # API em http://localhost:3000
+npm run dev:web                                # web em http://localhost:5173 (proxy para a API)
+```
+
+## Configuração
+
+Variáveis da API (`apps/api/.env`; no Docker estão no `docker-compose.yml`):
+
+| Variável | Exemplo | Descrição |
+|---|---|---|
+| `DATABASE_URL` | `postgresql://svad:svad_dev@localhost:5432/svad` | Conexão com o PostgreSQL |
+| `REDIS_URL` | `redis://localhost:6379` | Fila BullMQ e pub/sub. Vazio = tudo no próprio processo |
+| `JWT_SECRET` | *(segredo longo)* | Assinatura dos tokens. **Troque em produção** |
+| `JWT_EXPIRES_IN` / `REFRESH_EXPIRES_IN` | `15m` / `7d` | Validade dos tokens |
+| `WEB_ORIGIN` | `http://localhost:5173` | Origem permitida no CORS e no WebSocket |
+| `PORT` | `3000` | Porta da API |
+
+## Testes
+
+```bash
+npm run lint          # ESLint
+npm test              # unitários (shared + API) e componentes (web)
+npm run test:int      # integração da API (precisa de PostgreSQL; use DATABASE_URL de um banco de teste)
+```
+
+O plano, os casos de teste, os resultados e os defeitos encontrados estão em [`TestCasePlan.md`](TestCasePlan.md). As saídas das execuções estão em [`docs/testes/evidencias`](docs/testes/evidencias). O GitHub Actions roda tudo a cada push, inclusive um teste de fumaça com o `docker compose` completo.
+
+## Arquitetura (resumo)
+
+Monólito modular em TypeScript (Documento de Arquitetura, Macro Entrega 2):
 
 ```
 apps/
-  api/            API NestJS (monólito modular): src/modules/<módulo>, prisma/
-  web/            SPA React: src/pages, src/components, src/lib
+  api/        NestJS 10 + Prisma: 12 módulos de domínio, WebSocket, worker (BullMQ)
+  web/        React 18 + Vite + Tailwind + TanStack Query
 packages/
-  shared/         tipos e regras compartilhados (StatusOferta, Horario...)
-database/         schema.sql: esquema físico de referência (artefato 03)
-docs/
-  fase-1/         fontes em Markdown dos artefatos da Macro Entrega 1
-  fase-2/         fontes dos artefatos da Macro Entrega 2 + prototipos/ (HTML navegável)
-entregas/         PDFs entregues, com os nomes exigidos pelo enunciado
-tools/            geração dos PDFs e das capturas do protótipo
-.github/          CI e template de Pull Request
+  shared/     tipos e regras compartilhados (StatusOferta, Horario…)
+database/     schema.sql de referência (Macro Entrega 2)
+docs/         fontes dos documentos, testes e registro de IA
+entregas/     PDFs entregues em cada macro entrega
+tools/        geração dos PDFs da documentação
 ```
 
-## Como rodar (desenvolvimento)
+Fluxo crítico: a alocação abre uma transação, **bloqueia o docente** (`SELECT … FOR UPDATE`), procura sobreposição de horários e decide:
+- recusa o choque com oferta homologada;
+- pede confirmação de unificação no mesmo curso e disciplina;
+- nos demais casos, registra o conflito.
 
-Pré-requisitos: Node.js 20 LTS, Docker Desktop.
+Uma verificação assíncrona (worker) reconfere o resultado 2 s depois.
 
-```bash
-cp apps/api/.env.example apps/api/.env
-docker compose up -d          # PostgreSQL + Redis (aplica database/schema.sql na 1ª vez)
-npm install
-npm run dev                   # api em :3000 (Swagger em /api/docs) e web em :5173
-```
+## Manutenção
 
-> O esqueleto de código será completado na Macro Entrega 3. Hoje só a regra `Horario` (packages/shared) tem testes.
+| Tarefa | Como |
+|---|---|
+| Nova migração do banco | Altere `apps/api/prisma/schema.prisma` e rode `npx -w @svad/api prisma migrate dev --name descricao` |
+| Recriar o banco de demonstração | `docker compose down -v && docker compose up --build` (ou `npx -w @svad/api prisma migrate reset`) |
+| Ver logs | `docker compose logs -f api worker` |
+| Atualizar dependências | `npm outdated` e `npm update`; rode `npm test` e `npm run test:int` |
+| Regerar os PDFs da documentação | `python -m venv .venv && .venv/Scripts/python -m pip install -r tools/requirements.txt && .venv/Scripts/python tools/build_pdfs.py` |
 
-## Protótipo navegável
-
-Abra `docs/fase-2/prototipos/index.html` no navegador.
-
-## Gerar os PDFs das entregas
-
-Pré-requisitos: Python 3.11+ e Microsoft Edge (ou Chrome).
-
-```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r tools/requirements.txt
-.venv/Scripts/python tools/capturar_prototipos.py   # atualiza as imagens das telas
-.venv/Scripts/python tools/build_pdfs.py            # gera entregas/fase-1 e entregas/fase-2
-```
-
-Os dados da capa (instituição, curso, disciplina, professor, cidade, equipe) ficam em `tools/config.json`.
-
-## Padrões
-
-Veja [CONTRIBUTING.md](CONTRIBUTING.md): branches, commits, Pull Requests, estilo de código e uso de IA.
+Padrões de código, branches e commits: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Equipe
 
