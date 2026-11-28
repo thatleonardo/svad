@@ -9,7 +9,6 @@
 import { PapelUsuario, PrismaClient, StatusConflito, StatusOferta } from '@prisma/client';
 import * as argon2 from 'argon2';
 
-const prisma = new PrismaClient();
 const t = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return new Date(Date.UTC(1970, 0, 1, h, m));
@@ -25,7 +24,8 @@ function cpf(base: string): string {
   return base + d1 + d(base + d1, 11);
 }
 
-async function main() {
+/** Popula o banco com o cenário de demonstração (usado também pelos testes de integração). */
+export async function popular(prisma: PrismaClient, opcoes: { prazoAberto?: boolean } = {}) {
   if ((await prisma.usuario.count()) > 0) {
     console.log('Banco já possui dados — seed ignorado.');
     return;
@@ -49,8 +49,9 @@ async function main() {
       codigo: '2027.1',
       dataInicio: new Date('2027-02-08'),
       dataFim: new Date('2027-06-30'),
-      prazoDisponibilidade: new Date('2026-12-10'),
-      prazoAlocacao: new Date('2026-12-20'),
+      // prazos relativos à data atual, para a demonstração funcionar em qualquer dia
+      prazoDisponibilidade: new Date(Date.now() + (opcoes.prazoAberto === false ? -1 : 12) * 86_400_000),
+      prazoAlocacao: new Date(Date.now() + 22 * 86_400_000),
       ativo: true,
     },
   });
@@ -212,9 +213,12 @@ async function main() {
   console.log('Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123');
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
+if (require.main === module) {
+  const prisma = new PrismaClient();
+  popular(prisma)
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(() => prisma.$disconnect());
+}
