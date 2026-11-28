@@ -1,12 +1,17 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { JwtGuard } from '../../common/auth/jwt.guard';
+import { PapeisGuard } from '../../common/auth/papeis.guard';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
 
-/**
- * Módulo Auth — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: auth.controller.ts → auth.service.ts → auth.repository.ts, dto/, auth.service.spec.ts
- */
+/** Autenticação (RF-024) e RBAC (RNF-004). Os guards valem para a aplicação inteira. */
 @Module({
-  controllers: [],
-  providers: [],
-  exports: [],
+  imports: [
+    JwtModule.register({ global: true, secret: process.env.JWT_SECRET ?? 'desenvolvimento-troque-este-segredo' }),
+  ],
+  controllers: [AuthController],
+  providers: [AuthService, { provide: APP_GUARD, useClass: JwtGuard }, { provide: APP_GUARD, useClass: PapeisGuard }],
 })
 export class AuthModule {}

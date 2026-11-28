@@ -1,12 +1,7 @@
 import { Module } from '@nestjs/common';
+import { DocentesController } from './docentes.controller';
+import { DocentesService } from './docentes.service';
 
-/**
- * Módulo Docentes — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: docentes.controller.ts → docentes.service.ts → docentes.repository.ts, dto/, docentes.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Gestão Docente: cadastro único por CPF, vínculo a cursos e inativação. */
+@Module({ controllers: [DocentesController], providers: [DocentesService], exports: [DocentesService] })
 export class DocentesModule {}

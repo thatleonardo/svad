@@ -1,12 +1,7 @@
 import { Module } from '@nestjs/common';
+import { SemestresController } from './semestres.controller';
+import { SemestresService } from './semestres.service';
 
-/**
- * Módulo Semestres — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: semestres.controller.ts → semestres.service.ts → semestres.repository.ts, dto/, semestres.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Semestre ativo e prazos de disponibilidade e alocação (RF-016, RN-005). */
+@Module({ controllers: [SemestresController], providers: [SemestresService] })
 export class SemestresModule {}
