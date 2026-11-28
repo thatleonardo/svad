@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-font-smoothing: antialiased; }
+body { @apply bg-slate-50 text-slate-900; }
+code { @apply rounded bg-slate-100 px-1 py-0.5 text-[0.85em]; }
