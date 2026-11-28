@@ -12,6 +12,7 @@ import Solicitacoes from './pages/coordenacao/Solicitacoes';
 import Auditoria from './pages/gestao/Auditoria';
 import DashboardGestao from './pages/gestao/Dashboard';
 import ImportacaoPagina from './pages/gestao/Importacao';
+import OfertasCurso from './pages/gestao/OfertasCurso';
 import SemestrePagina from './pages/gestao/Semestre';
 import Agenda from './pages/professor/Agenda';
 import Disponibilidade from './pages/professor/Disponibilidade';
@@ -51,6 +52,7 @@ export function App() {
         <Route path="/secretaria" element={<Protegida papel="SECRETARIA"><Homologadas /></Protegida>} />
         <Route path="/secretaria/docentes" element={<Protegida papel="SECRETARIA"><DocentesSecretaria /></Protegida>} />
         <Route path="/gestao" element={<Protegida papel="GESTAO"><DashboardGestao /></Protegida>} />
+        <Route path="/gestao/cursos/:id" element={<Protegida papel="GESTAO"><OfertasCurso /></Protegida>} />
         <Route path="/gestao/semestre" element={<Protegida papel="GESTAO"><SemestrePagina /></Protegida>} />
         <Route path="/gestao/auditoria" element={<Protegida papel="GESTAO"><Auditoria /></Protegida>} />
         <Route path="/gestao/importacao" element={<Protegida papel="GESTAO"><ImportacaoPagina /></Protegida>} />
