@@ -89,7 +89,7 @@ describe('Alocação e conflitos (integração)', () => {
     expect(r.body.detalhes.disponibilidade.length).toBeGreaterThan(0);
     const ok = await marina.patch(`/alocacoes/${o.alocacoes[0].id}`, { ...corpo, confirmarForaDisponibilidade: true });
     expect(ok.status).toBe(200);
-    expect(ok.body.oferta.aulas[0].foraDisponibilidade).toBe(true);
+    expect(ok.body.oferta.aulas.find((a: { id: string }) => a.id === o.alocacoes[0].id).foraDisponibilidade).toBe(true);
   });
 
   it('CT-10 homologação bloqueada com conflito; oferta homologada fica travada (RN-006, RN-014)', async () => {

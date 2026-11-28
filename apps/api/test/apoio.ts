@@ -47,7 +47,7 @@ export const EMAILS = {
 export async function oferta(curso: string, disciplina: string, turma: string) {
   return prisma.oferta.findFirstOrThrow({
     where: { curso: { codigo: curso }, disciplinaCodigo: disciplina, turma },
-    include: { alocacoes: { orderBy: { criadoEm: 'asc' } } },
+    include: { alocacoes: { orderBy: [{ criadoEm: 'asc' }, { id: 'asc' }] } },
   });
 }
 
