@@ -17,6 +17,7 @@ import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { SecretariaModule } from './modules/secretaria/secretaria.module';
 import { SemestresModule } from './modules/semestres/semestres.module';
 import { SugestaoIaModule } from './modules/sugestao-ia/sugestao-ia.module';
+import { TempoRealModule } from './modules/tempo-real/tempo-real.module';
 
 /** Monólito modular (ADR-01): cada módulo de domínio é independente e só expõe seus serviços. */
 @Module({
@@ -36,6 +37,7 @@ import { SugestaoIaModule } from './modules/sugestao-ia/sugestao-ia.module';
     SugestaoIaModule,
     SecretariaModule,
     AuditoriaModule,
+    TempoRealModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: FiltroErros },
