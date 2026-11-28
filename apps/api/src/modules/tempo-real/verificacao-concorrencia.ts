@@ -5,7 +5,8 @@ import { Queue } from 'bullmq';
 import { EVENTOS, EventoAlocacaoGravada } from '../../common/eventos';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ConflitosService } from '../conflitos/conflitos.service';
-import { criarConexaoRedis } from './canal-redis';
+import type Redis from 'ioredis';
+import { criarConexaoRedis, fecharRedis } from './canal-redis';
 
 export const FILA = 'verificacao-concorrencia';
 /** RNF-003: a verificação roda 2 s depois da gravação e precisa terminar em até 5 s. */
@@ -20,13 +21,14 @@ export const ATRASO_MS = 2000;
 export class VerificacaoConcorrencia implements OnModuleDestroy {
   private readonly log = new Logger('Concorrencia');
   private readonly fila: Queue | null;
+  private readonly conexao: Redis | null;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly conflitos: ConflitosService,
   ) {
-    const conexao = criarConexaoRedis('fila');
-    this.fila = conexao ? new Queue(FILA, { connection: conexao }) : null;
+    this.conexao = criarConexaoRedis('fila');
+    this.fila = this.conexao ? new Queue(FILA, { connection: this.conexao }) : null;
   }
 
   @OnEvent(EVENTOS.alocacaoGravada)
@@ -60,6 +62,8 @@ export class VerificacaoConcorrencia implements OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    await this.fila?.close();
+    // DEF-06: não esperar indefinidamente pelo Redis ao encerrar
+    if (this.fila) await Promise.race([this.fila.close(), new Promise((ok) => setTimeout(ok, 2000).unref())]).catch(() => undefined);
+    await fecharRedis(this.conexao);
   }
 }
