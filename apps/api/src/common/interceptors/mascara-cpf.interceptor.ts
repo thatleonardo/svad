@@ -1,4 +1,4 @@
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor, StreamableFile } from '@nestjs/common';
 import { PapelUsuario } from '@prisma/client';
 import { map, Observable } from 'rxjs';
 import { formatarCpf, mascararCpf } from '../util/cpf';
@@ -18,6 +18,8 @@ export class MascaraCpfInterceptor implements NestInterceptor {
 
 /** Mascara recursivamente todo campo `cpf` (exportado para o filtro de erros também usar). */
 export function percorrer(v: unknown, completo: boolean): unknown {
+  // DEF-03: arquivos (exportação) passam direto, sem serem convertidos em objeto
+  if (v instanceof StreamableFile) return v;
   if (Array.isArray(v)) return v.map((x) => percorrer(x, completo));
   if (v && typeof v === 'object' && !(v instanceof Date) && !Buffer.isBuffer(v)) {
     const saida: Record<string, unknown> = {};
