@@ -86,6 +86,21 @@ describe('Secretaria, Gestão e Professor (integração)', () => {
     expect(disp.body.janelas).toContainEqual({ diaSemana: 6, inicio: '08:00', fim: '11:30' });
   });
 
+  it('CT-20 Gestão reabre oferta homologada com número de chamado; coordenador não pode (RF-023, RN-006)', async () => {
+    const bd = await oferta('ESW', 'ESW102', 'A');
+    const marina = api(app, await login(app, EMAILS.marina));
+    expect((await marina.post(`/ofertas/${bd.id}/reabertura`, { numeroChamado: 'CH-1' })).status).toBe(403);
+    const helena = api(app, await login(app, EMAILS.helena));
+    expect((await helena.post(`/ofertas/${bd.id}/reabertura`, { numeroChamado: 'CH' })).status).toBe(400);
+    const r = await helena.post(`/ofertas/${bd.id}/reabertura`, { numeroChamado: 'CH-2027-0042' });
+    expect(r.status).toBe(201);
+    expect((await prisma.oferta.findUniqueOrThrow({ where: { id: bd.id } })).status).toBe('RASCUNHO');
+    const hist = await prisma.historicoStatus.findFirstOrThrow({ where: { ofertaId: bd.id }, orderBy: { id: 'desc' } });
+    expect(hist).toMatchObject({ statusAnterior: 'HOMOLOGADO', statusNovo: 'RASCUNHO', numeroChamado: 'CH-2027-0042' });
+    const novamente = await helena.post(`/ofertas/${bd.id}/reabertura`, { numeroChamado: 'CH-2027-0043' });
+    expect(novamente.status).toBe(422);
+  });
+
   it('CT-18 importação cria ofertas novas, rejeita linhas inválidas e não duplica ao reimportar (RF-001)', async () => {
     const helena = api(app, await login(app, EMAILS.helena));
     const csv = 'codigo_disciplina;nome_disciplina;carga_horaria;codigo_curso;nome_curso;turma\nESW201;Programação Web;80;ESW;Engenharia de Software;A\nESW202;Testes;abc;ESW;Engenharia de Software;A\n';
