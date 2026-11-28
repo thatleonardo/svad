@@ -14,3 +14,13 @@ export function criarConexaoRedis(nome: string): Redis | null {
   r.on('error', (e) => new Logger(`Redis:${nome}`).warn(e.message));
   return r;
 }
+
+/**
+ * DEF-06: `quit()` espera o Redis responder; com o Redis fora do ar (reconectando) a promessa nunca
+ * resolve e a API não encerrava. Fecha educadamente só se a conexão estiver pronta; senão, desconecta.
+ */
+export async function fecharRedis(r: Redis | null | undefined) {
+  if (!r) return;
+  if (r.status === 'ready') await Promise.race([r.quit(), new Promise((ok) => setTimeout(ok, 2000).unref())]).catch(() => undefined);
+  r.disconnect();
+}
