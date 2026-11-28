@@ -1,0 +1,23 @@
+{
+  "name": "svad",
+  "private": true,
+  "description": "SVAD — Sistema de Validação e Alocação Docente sem Conflitos",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d db redis",
+    "db:migrate": "npm run prisma:migrate -w apps/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "eslint": "^9.14.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.13.0"
+  }
+}

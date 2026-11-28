@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+*.log
+.venv/
+__pycache__/
+.DS_Store
+playwright-report/
+test-results/
+
+# ferramentas locais (não fazem parte do projeto)
+.claude/
+docs/fase-1/original/
+*.novo.pdf
