@@ -5,7 +5,7 @@ on:
     branches: [main, develop]
 
 jobs:
-  build-test:
+  qualidade:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -14,17 +14,21 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U svad" --health-interval 5s --health-timeout 5s --health-retries 10
-      redis:
-        image: redis:7-alpine
-        ports: ['6379:6379']
     env:
       DATABASE_URL: postgresql://svad:svad@localhost:5432/svad_test
-      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: segredo-de-teste
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm install   # trocar por `npm ci` depois que o package-lock.json for versionado
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Testes unitários (shared, api, web)
+        run: npm test
+      - name: Migrações no banco de teste
+        run: npm run db:migrate
+      - name: Testes de integração da API (banco real)
+        run: npm run test:int
+      - name: Build
+        run: npm run build
