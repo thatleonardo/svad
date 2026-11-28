@@ -1,12 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { ConflitosController } from './conflitos.controller';
+import { ConflitosService } from './conflitos.service';
 
-/**
- * Módulo Conflitos — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: conflitos.controller.ts → conflitos.service.ts → conflitos.repository.ts, dto/, conflitos.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Engine de Conflitos: detecção, abertura/fechamento e consulta de conflitos (RN-002, RN-004, RN-012). */
+@Global()
+@Module({ controllers: [ConflitosController], providers: [ConflitosService], exports: [ConflitosService] })
 export class ConflitosModule {}
