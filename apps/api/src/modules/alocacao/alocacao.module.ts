@@ -1,12 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { AlocacaoController } from './alocacao.controller';
+import { AlocacaoService } from './alocacao.service';
 
-/**
- * Módulo Alocacao — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: alocacao.controller.ts → alocacao.service.ts → alocacao.repository.ts, dto/, alocacao.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Alocação docente: autosave, validação em tempo real, unificação de turmas e pendências. */
+@Global()
+@Module({ controllers: [AlocacaoController], providers: [AlocacaoService], exports: [AlocacaoService] })
 export class AlocacaoModule {}
