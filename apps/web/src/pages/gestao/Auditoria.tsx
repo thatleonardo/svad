@@ -88,7 +88,7 @@ export default function Auditoria() {
                   </td>
                   <td className={td}>
                     {String(h.motivo)}
-                    {h.numeroChamado ? <span className="ml-1 text-xs text-slate-500">(chamado {String(h.numeroChamado)})</span> : null}
+                    {h.numeroChamado && !String(h.motivo).includes(String(h.numeroChamado)) ? <span className="ml-1 text-xs text-slate-500">(chamado {String(h.numeroChamado)})</span> : null}
                   </td>
                   <td className={td}>{String(h.autor)}</td>
                 </tr>

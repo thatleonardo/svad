@@ -1,6 +1,7 @@
 import { StatusOferta } from '@svad/shared';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, FileWarning, Layers } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { STATUS } from '../../components/StatusBadge';
 import { Aviso, CabecalhoPagina, Cartao, Carregando, Indicador, Tabela, td, th } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -67,7 +68,9 @@ export default function DashboardGestao() {
             {cursos.map((c) => (
               <tr key={c.curso.id}>
                 <td className={td}>
-                  <p className="font-semibold">{c.curso.nome}</p>
+                  <Link to={`/gestao/cursos/${c.curso.id}`} className="font-semibold text-marca-700 hover:underline">
+                    {c.curso.nome}
+                  </Link>
                   <p className="text-xs text-slate-500">{c.total} ofertas · {c.percentualHomologado}% homologadas</p>
                 </td>
                 <td className={td}>{c.coordenacao.join(', ')}</td>
