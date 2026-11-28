@@ -1,0 +1,28 @@
+# Ambiente de desenvolvimento: `docker compose up -d` sobe banco e Redis.
+# api/worker/web rodam com `npm run dev` (ou descomente os serviços abaixo).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: svad
+      POSTGRES_USER: svad
+      POSTGRES_PASSWORD: svad_dev   # apenas desenvolvimento local
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  # api:
+  #   build: ./apps/api
+  #   env_file: apps/api/.env
+  #   depends_on: [db, redis]
+  #   ports: ["3000:3000"]
+  # worker:
+  #   build: ./apps/api
+  #   command: npm run worker
+  #   env_file: apps/api/.env
+  #   depends_on: [db, redis]
+volumes:
+  pgdata:
