@@ -20,6 +20,28 @@ export class Horario {
     return new Horario(diaSemana, i, f);
   }
 
+  /** Cria a partir de minutos desde 00:00. */
+  static deMinutos(diaSemana: DiaSemana, inicioMin: number, fimMin: number): Horario {
+    if (fimMin <= inicioMin) throw new Error('Horário inválido');
+    return new Horario(diaSemana, inicioMin, fimMin);
+  }
+
+  get duracao(): number {
+    return this.fimMin - this.inicioMin;
+  }
+
+  get inicio(): string {
+    return Horario.paraHHMM(this.inicioMin);
+  }
+
+  get fim(): string {
+    return Horario.paraHHMM(this.fimMin);
+  }
+
+  static paraHHMM(min: number): string {
+    return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+  }
+
   /** Dois intervalos se sobrepõem quando um começa antes de o outro terminar (mesmo dia). */
   sobrepoe(outro: Horario): boolean {
     return this.diaSemana === outro.diaSemana && this.inicioMin < outro.fimMin && this.fimMin > outro.inicioMin;
