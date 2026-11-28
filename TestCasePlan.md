@@ -135,6 +135,7 @@ Executados em 28/11/2026 com a API e o front locais e os dados do seed. As captu
 | Integração — API + PostgreSQL | 23 | ✅ 23 passaram (5 execuções seguidas estáveis após DEF-07/DEF-08) | `02-integracao-api.txt` |
 | Componentes — web | 9 | ✅ 9 passaram | `03-web.txt` |
 | Lint | — | ✅ 0 problemas | `04-lint.txt` |
+| Fumaça em contêineres (CI) | 5 verificações | ✅ `docker compose` com db, redis, api, worker e web saudáveis; saúde `{"status":"ok"}`, login, grade (7 ofertas), front e worker | Job `docker` do GitHub Actions |
 | **Total automatizado** | **69** | **✅ 69 passaram** | |
 
 **Cobertura (integração, API):** 82% das instruções e 84% das linhas. **Regras de negócio puras (unitários):** 96–100% (`status-oferta.ts`, `janelas.ts`, `cpf.ts`, `agrupamento.ts`, `motor.ts`).
@@ -154,11 +155,12 @@ Todos os defeitos foram encontrados durante o desenvolvimento desta entrega e j�
 | DEF-06 | Alta | Confiabilidade | A API **não encerrava** (SIGTERM do Docker, `app.close()`): com o Redis indisponível, o `quit()` do ioredis esperava a reconexão para sempre. O Prisma carrega o `.env`, que ligava o `REDIS_URL` | Testes de integração que não terminavam; bisseção por módulo e instrumentação dos hooks | `fecharRedis()` desconecta se a conexão não está pronta e limita a espera a 2 s | `90a8280` | Encerramento das suítes de integração |
 | DEF-07 | Baixa | Interface / teste | A ordem das aulas da oferta era instável (empate em `criadoEm`): "Aula 1/Aula 2" podia trocar entre recarregamentos, e o CT-09 falhava de forma intermitente | Execução repetida da suíte | Ordenação por `criadoEm` + `id` | `49e2b4e` | CT-09 |
 | DEF-08 | Média | Confiabilidade | Uma verificação assíncrona agendada continuava rodando depois do encerramento e segurava lock no banco: *deadlock* (40P01) com o reset entre suítes | Execução repetida da suíte | Timers cancelados e execuções aguardadas no `onModuleDestroy` | `18cdd20` | 5 execuções seguidas estáveis |
+| DEF-09 | Alta | Implantação | O build das imagens Docker falhava: o `postinstall` da raiz rodava antes de o código ser copiado, e a imagem da API não recebia o `tsconfig.base.json` (decorators) | Job `docker` do CI no GitHub (a máquina local não tem WSL 2) | Ordem de cópia corrigida; web instala sem scripts; `tsconfig.base.json` na imagem | PR #1 (`dfa757d`, `0740d56`) | Job `docker`: 5 contêineres saudáveis, saúde, login, grade e worker |
 
-**Situação:** 8 defeitos encontrados, 8 corrigidos, 0 em aberto.
+**Situação:** 9 defeitos encontrados, 9 corrigidos, 0 em aberto.
 
 ## 9. Riscos e limitações desta rodada
 
-- **Docker local:** a máquina de desenvolvimento não tem WSL 2, então o `docker compose up` não foi executado localmente. A validação dos contêineres fica no job `docker` do CI, que sobe o ambiente completo e faz o teste de fumaça.
+- **Docker local:** a máquina de desenvolvimento não tem WSL 2, então o `docker compose up` não foi executado localmente. Os contêineres foram validados pelo job `docker` do CI, que sobe o ambiente completo e faz o teste de fumaça. Foi esse job que encontrou o DEF-09.
 - **Redis/BullMQ:** nos testes automatizados a verificação de concorrência roda no próprio processo (sem Redis). O caminho com fila e worker é exercitado no job `docker` do CI.
 - **Carga e navegadores (RNF-009, RNF-011):** planejados para a Macro Entrega 4, junto com a aplicação implantada.

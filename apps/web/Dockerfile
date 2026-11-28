@@ -2,10 +2,10 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY packages/shared/package.json packages/shared/
-COPY apps/web/package.json apps/web/
-RUN npm ci -w @svad/web --include-workspace-root=false
 COPY packages/shared packages/shared
+COPY apps/web/package.json apps/web/
+# a web não usa Prisma: dispensa os scripts de instalação da raiz (o pacote compartilhado entra pelo alias do Vite)
+RUN npm ci -w @svad/web --ignore-scripts
 COPY apps/web apps/web
 RUN npm run build -w @svad/web
 
