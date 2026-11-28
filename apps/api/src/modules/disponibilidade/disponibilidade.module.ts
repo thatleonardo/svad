@@ -1,12 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { DisponibilidadeController } from './disponibilidade.controller';
+import { DisponibilidadeService } from './disponibilidade.service';
 
-/**
- * Módulo Disponibilidade — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: disponibilidade.controller.ts → disponibilidade.service.ts → disponibilidade.repository.ts, dto/, disponibilidade.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Módulo do Professor: disponibilidade, solicitações fora do prazo e agenda. */
+@Global()
+@Module({ controllers: [DisponibilidadeController], providers: [DisponibilidadeService], exports: [DisponibilidadeService] })
 export class DisponibilidadeModule {}
