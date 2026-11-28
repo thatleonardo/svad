@@ -1,12 +1,7 @@
 import { Module } from '@nestjs/common';
+import { SugestaoIaController } from './sugestao-ia.controller';
+import { SugestaoIaService } from './sugestao-ia.service';
 
-/**
- * Módulo SugestaoIa — ver docs/fase-2/01-Documento_de_Arquitetura_de_Software.md (seção 4).
- * Estrutura esperada: sugestao-ia.controller.ts → sugestao-ia.service.ts → sugestao-ia.repository.ts, dto/, sugestao-ia.service.spec.ts
- */
-@Module({
-  controllers: [],
-  providers: [],
-  exports: [],
-})
+/** Motor de Sugestão de Horários — IA 1 (RF-019). */
+@Module({ controllers: [SugestaoIaController], providers: [SugestaoIaService] })
 export class SugestaoIaModule {}
