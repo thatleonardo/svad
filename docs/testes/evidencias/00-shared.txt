@@ -1,0 +1,13 @@
+PASS src/horario.spec.ts
+  Horario
+    √ detecta sobreposição no mesmo dia (RN-002) (1 ms)
+    √ não considera aulas encostadas como choque
+    √ não há choque em dias diferentes
+    √ verifica se a aula cabe na disponibilidade (RN-015)
+    √ rejeita intervalo invertido (6 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.413 s, estimated 2 s
+Ran all test suites.
