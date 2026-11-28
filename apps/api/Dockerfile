@@ -3,14 +3,13 @@ FROM node:20-alpine AS build
 RUN apk add --no-cache openssl
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY packages/shared/package.json packages/shared/
-COPY apps/api/package.json apps/api/
-RUN npm ci -w @svad/shared -w @svad/api --include-workspace-root=false
+# o postinstall da raiz compila o pacote compartilhado e gera o cliente Prisma: os dois precisam existir antes do npm ci
 COPY packages/shared packages/shared
+COPY apps/api/package.json apps/api/
+COPY apps/api/prisma apps/api/prisma
+RUN npm ci -w @svad/shared -w @svad/api
 COPY apps/api apps/api
-RUN npm run build -w @svad/shared \
- && npx -w @svad/api prisma generate \
- && npm run build -w @svad/api
+RUN npm run build -w @svad/api
 
 FROM node:20-alpine
 RUN apk add --no-cache openssl
