@@ -41,8 +41,12 @@ BROWSERS = [
 PHASES = {
     "fase-1": "Concepção, Planejamento e Engenharia de Requisitos",
     "fase-2": "Arquitetura, Modelagem e Prototipação da Solução",
+    "fase-3": "Desenvolvimento, Integração e Garantia da Qualidade",
 }
-KICKERS = {"fase-1": "Macro Entrega 1", "fase-2": "Macro Entrega 2"}
+KICKERS = {"fase-1": "Macro Entrega 1", "fase-2": "Macro Entrega 2", "fase-3": "Macro Entrega 3"}
+# documentos cuja fonte não está em docs/<fase>/ e que também são copiados para dentro do projeto
+FONTES = {"fase-3": ROOT / "docs" / "ia"}
+COPIAS = {"Registro_de_Utilização_da_IA.pdf": ROOT / "docs" / "ia" / "Registro_de_Utilização_da_IA.pdf"}
 
 # (fase, arquivo fonte, nome EXATO do PDF exigido no enunciado, título, título curto p/ cabeçalho)
 DOCS = [
@@ -56,6 +60,7 @@ DOCS = [
     ("fase-2", "03-Modelo_de_Dados.md", "03-Modelo_de_Dados.pdf", "Modelo de Dados", "Modelo de Dados"),
     ("fase-2", "04-Prototipos_de_Interface.md", "04-Protótipos_de_Interface.pdf", "Protótipos de Interface", "Protótipos de Interface"),
     ("fase-2", "05-Estrutura_Tecnica_do_Projeto.md", "05-Estrutura_Técnica_do_Projeto.pdf", "Estrutura Técnica do Projeto", "Estrutura Técnica do Projeto"),
+    ("fase-3", "Registro_de_Utilizacao_da_IA.md", "Registro_de_Utilização_da_IA.pdf", "Registro de Utilização da Inteligência Artificial", "Registro de Utilização da IA"),
 ]
 
 MARK = re.compile(r"@@H(\d+)@@")
@@ -191,7 +196,7 @@ def finish(pdf: Path, title: str, short: str, phase: str) -> int:
 
 
 def build(phase: str, src_name: str, pdf_name: str, title: str, short: str) -> None:
-    src = ROOT / "docs" / phase / src_name
+    src = FONTES.get(phase, ROOT / "docs" / phase) / src_name
     if not src.exists():
         print(f"[pulado] {src.relative_to(ROOT)} não existe")
         return
@@ -209,6 +214,9 @@ def build(phase: str, src_name: str, pdf_name: str, title: str, short: str) -> N
         print(f"[ERRO] diagrama Mermaid com erro de sintaxe em {pdf_name}")
     n = finish(pdf, title, short, phase)
     print(f"[ok] {pdf.relative_to(ROOT)}  ({n} págs., {pdf.stat().st_size // 1024} KB)")
+    if pdf_name in COPIAS:
+        COPIAS[pdf_name].write_bytes(pdf.read_bytes())
+        print(f"[ok] cópia em {COPIAS[pdf_name].relative_to(ROOT)}")
 
 
 def main() -> None:
