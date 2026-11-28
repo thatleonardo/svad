@@ -127,6 +127,11 @@ export class OfertasService {
         homologadaEm: new Date(),
         homologadaPor: usuario.id,
       });
+      // apontamentos da Secretaria sobre esta oferta ficam resolvidos com a nova homologação
+      await tx.apontamentoCadastral.updateMany({
+        where: { ofertaId: o.id, status: 'ABERTO' },
+        data: { status: 'RESOLVIDO', resolvidoEm: new Date() },
+      });
       return { id: o.id, status: StatusOferta.HOMOLOGADO };
     });
   }
