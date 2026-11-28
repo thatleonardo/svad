@@ -1,28 +1,53 @@
-# Ambiente de desenvolvimento: `docker compose up -d` sobe banco e Redis.
-# api/worker/web rodam com `npm run dev` (ou descomente os serviços abaixo).
+# SVAD — ambiente completo com um comando:  docker compose up --build
+# Acesse http://localhost:8080  (API/Swagger: http://localhost:3000/api/docs)
+# Contas de demonstração (dados fictícios): senha svad123 — ver README.
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: svad
       POSTGRES_USER: svad
-      POSTGRES_PASSWORD: svad_dev   # apenas desenvolvimento local
+      POSTGRES_PASSWORD: svad_dev      # apenas desenvolvimento/avaliação local
     ports: ["5432:5432"]
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svad -d svad"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]
-  # api:
-  #   build: ./apps/api
-  #   env_file: apps/api/.env
-  #   depends_on: [db, redis]
-  #   ports: ["3000:3000"]
-  # worker:
-  #   build: ./apps/api
-  #   command: npm run worker
-  #   env_file: apps/api/.env
-  #   depends_on: [db, redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: &env
+      DATABASE_URL: postgresql://svad:svad_dev@db:5432/svad
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
+      WEB_ORIGIN: http://localhost:8080
+      PORT: "3000"
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["node", "dist/worker.js"]
+    environment: *env
+    depends_on:
+      api: { condition: service_started }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [api]
+
 volumes:
   pgdata:

@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.env
+.git
+.venv
+build
+entregas
+docs
+tools
+coverage
+*.log
