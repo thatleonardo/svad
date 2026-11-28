@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVAD — Protótipo navegável</title>
+<!-- Protótipo de alta fidelidade (Macro Entrega 2). Dados fictícios. Navegação por #rota. -->
+<style>
+  :root {
+    --bg: #f4f6f9; --panel: #fff; --ink: #1d232b; --muted: #677280; --line: #e1e6ec;
+    --brand: #17406b; --brand-2: #2f6fae; --brand-soft: #e8eff7;
+    --gray: #7d8794; --gray-bg: #eef0f3; --yellow: #a87b00; --yellow-bg: #fff4cc;
+    --orange: #c2560f; --orange-bg: #ffe8d6; --green: #22764a; --green-bg: #dcf3e5;
+    --red: #b42318; --red-bg: #fde8e7; --purple: #5b3cc4; --purple-bg: #efeaff;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  /* sidebar */
+  .side { background: var(--brand); color: #dce7f3; padding: 18px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px; padding: 4px 8px 18px; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 8px; background: #fff; color: var(--brand); display: grid; place-items: center; font-size: 15px; }
+  .logo small { display: block; font-size: 11px; font-weight: 400; color: #a9c1db; }
+  .side .sec { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8fb0d3; padding: 14px 8px 6px; }
+  .side a { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 8px; color: #dce7f3; }
+  .side a:hover { background: rgba(255,255,255,.08); }
+  .side a.on { background: #fff; color: var(--brand); font-weight: 600; }
+  .side .foot { margin-top: auto; font-size: 12px; color: #a9c1db; padding: 8px; border-top: 1px solid rgba(255,255,255,.12); }
+  /* topbar */
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .top { height: 60px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; padding: 0 24px; position: relative; }
+  .crumb { color: var(--muted); } .crumb b { color: var(--ink); }
+  .sem { margin-left: auto; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  .bell { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; font-size: 17px; }
+  .bell .badge { position: absolute; top: -4px; right: -4px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 6px; border: 2px solid #fff; }
+  .user { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; }
+  .user small { display: block; color: var(--muted); font-size: 12px; }
+  .page { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  h1 { font-size: 22px; margin: 0; } h2 { font-size: 16px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .kpi .n { font-size: 26px; font-weight: 700; } .kpi .l { color: var(--muted); font-size: 13px; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+  .btn.pri { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn.warn { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .btn.ghost { background: transparent; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  input, select, textarea { font: inherit; padding: 9px 11px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; width: 100%; }
+  label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+  .field { margin-bottom: 14px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr.hl td { background: #fff7f0; }
+  .muted { color: var(--muted); }
+  /* status (RNF-002: cor + ícone + texto) */
+  .st { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .st.ni { background: var(--gray-bg); color: #4b5563; } .st.ra { background: var(--yellow-bg); color: var(--yellow); }
+  .st.ec { background: var(--orange-bg); color: var(--orange); } .st.ho { background: var(--green-bg); color: var(--green); }
+  .st.in { background: var(--red-bg); color: var(--red); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .bar { height: 8px; border-radius: 99px; background: var(--gray-bg); overflow: hidden; display: flex; }
+  .bar i { display: block; height: 100%; }
+  .alert { display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid; }
+  .alert.info { background: var(--brand-soft); border-color: #c6d7ea; }
+  .alert.warn { background: var(--orange-bg); border-color: #f6c9a6; }
+  .alert.ok { background: var(--green-bg); border-color: #b5e2c6; }
+  .alert.err { background: var(--red-bg); border-color: #f5c2bf; }
+  /* overlay e modal */
+  .overlay { position: fixed; inset: 0; background: rgba(15,25,40,.45); display: grid; place-items: center; z-index: 10; }
+  .modal { width: 560px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden; }
+  .modal.wide { width: 760px; }
+  .modal .mh { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
+  .modal .mh .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .modal .mb { padding: 18px 22px; } .modal .mf { padding: 14px 22px; background: #fafbfc; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+  .sugg { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  .sugg .rank { width: 28px; height: 28px; border-radius: 50%; background: var(--purple-bg); color: var(--purple); display: grid; place-items: center; font-weight: 700; }
+  .sugg .score { font-size: 12px; color: var(--purple); font-weight: 600; }
+  .ia { background: linear-gradient(135deg, #f6f3ff, #fff); border: 1px solid #dcd2ff; border-radius: 12px; padding: 16px; }
+  .ia h3 { margin: 0 0 4px; font-size: 15px; color: var(--purple); }
+  /* popover pendências */
+  .pop { position: absolute; top: 56px; right: 150px; width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.18); z-index: 5; }
+  .pop .ph { padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 700; display: flex; }
+  .pop .pi { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  .pop .pi:last-child { border: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: none; }
+  /* matriz de disponibilidade */
+  .matrix { display: grid; grid-template-columns: 110px repeat(6, 1fr); gap: 6px; }
+  .matrix .h { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; padding: 4px; }
+  .matrix .t { font-size: 12px; color: var(--muted); display: flex; align-items: center; }
+  .cell { height: 38px; border-radius: 8px; border: 1px dashed #cfd6df; background: #fff; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+  .cell.on { background: var(--green-bg); border: 1px solid #9fd9b6; color: var(--green); font-weight: 600; }
+  .cell.used { background: var(--brand-soft); border: 1px solid #b7cde6; color: var(--brand); font-weight: 600; }
+  /* login */
+  .login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+  .login .art { background: linear-gradient(160deg, var(--brand), #0e2a48); color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; }
+  .login .art h2 { font-size: 30px; line-height: 1.25; margin: 0 0 14px; max-width: 460px; }
+  .login .form { display: grid; place-items: center; background: #fff; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .tabs a { padding: 9px 14px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; }
+  .tabs a.on { color: var(--brand); border-color: var(--brand); }
+  .proto-nav { position: fixed; bottom: 14px; right: 14px; background: #111827; color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12px; z-index: 50; opacity: .9; }
+  .proto-nav select { width: auto; padding: 4px 6px; font-size: 12px; }
+  body.shot .proto-nav { display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="proto-nav">Protótipo · tela: <select id="nav"></select></div>
+<script>
+const ST = {
+  ni: ['ni', '○', 'Não Iniciado'], ra: ['ra', '✎', 'Rascunho'],
+  ec: ['ec', '⚠', 'Em Conflito'], ho: ['ho', '✓', 'Homologado'], in: ['in', '⦸', 'Inativo'],
+};
+const st = k => `<span class="st ${ST[k][0]}"><span aria-hidden="true">${ST[k][1]}</span>${ST[k][2]}</span>`;
+
+const MENUS = {
+  coord: { nome: 'Marina Souza', papel: 'Coordenadora · Eng. de Software', ini: 'MS', itens: [
+    ['coord-grade', '▦', 'Grade do curso'], ['coord-docentes', '◎', 'Docentes'], ['coord-conflitos', '⚠', 'Conflitos'],
+    ['coord-solicitacoes', '✉', 'Solicitações'] ] },
+  prof: { nome: 'Ana Lima', papel: 'Professora · DOC-000123', ini: 'AL', itens: [
+    ['prof-disponibilidade', '◷', 'Disponibilidade'], ['prof-agenda', '▤', 'Minha agenda'] ] },
+  sec: { nome: 'Carlos Mendes', papel: 'Secretaria Acadêmica', ini: 'CM', itens: [
+    ['sec-painel', '▦', 'Ofertas homologadas'], ['sec-docentes', '◎', 'Docentes'] ] },
+  gest: { nome: 'Helena Prado', papel: 'Gestão Acadêmica', ini: 'HP', itens: [
+    ['gest-dashboard', '◉', 'Dashboard'], ['gest-semestre', '◷', 'Semestre e prazos'], ['gest-auditoria', '☰', 'Auditoria'], ['gest-importacao', '⇪', 'Importação'] ] },
+};
+
+function shell(perfil, ativo, crumb, body, extra = '', pend = 4) {
+  const m = MENUS[perfil];
+  return `<div class="app">
+    <aside class="side">
+      <div class="logo"><div class="mark">SV</div><div>SVAD<small>Alocação docente</small></div></div>
+      <div class="sec">Menu</div>
+      ${m.itens.map(([r, i, t]) => `<a href="#${r}" class="${r === ativo ? 'on' : ''}"><span>${i}</span>${t}</a>`).join('')}
+      <div class="foot">Semestre ativo: <b>2027.1</b><br>Prazo de alocação: 15/12/2026</div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <div class="crumb">${crumb}</div>
+        <div class="sem">Semestre 2027.1 ▾</div>
+        <a class="bell" href="#${perfil === 'coord' ? 'coord-pendencias' : '#'}" title="Pendências">🔔${pend ? `<span class="badge">${pend}</span>` : ''}</a>
+        <div class="user"><div class="avatar">${m.ini}</div><div><b>${m.nome}</b><small>${m.papel}</small></div></div>
+        ${extra.startsWith('<div class="pop"') ? extra : ''}
+      </header>
+      <main class="page">${body}</main>
+    </div>
+  </div>${extra.startsWith('<div class="pop"') ? '' : extra}`;
+}
+
+/* ------------------ dados fictícios ------------------ */
+const grade = [
+  ['ESW101', 'Algoritmos e Programação', 'A', 'Ana Lima', 'Ter', '19:00–20:40', 'ec'],
+  ['ESW101', 'Algoritmos e Programação', 'B', 'Ana Lima', 'Qui', '19:00–20:40', 'ra'],
+  ['ESW102', 'Banco de Dados I', 'A', 'Rafael Costa', 'Seg', '19:00–20:40', 'ho'],
+  ['ESW103', 'Engenharia de Requisitos', 'A', 'Paula Nunes', 'Qua', '20:50–22:30', 'ho'],
+  ['ESW104', 'Estruturas de Dados', 'A', '—', '—', '—', 'ni'],
+  ['ESW105', 'Interação Humano-Computador', 'A', 'Bruno Alves', 'Sex', '—', 'ra'],
+  ['ESW106', 'Arquitetura de Software', 'A', '—', '—', '—', 'ni'],
+];
+function gradeTable(hlFirst) {
+  return `<table><thead><tr><th>Código</th><th>Disciplina</th><th>Turma</th><th>Docente</th><th>Dia</th><th>Horário</th><th>Status</th><th></th></tr></thead><tbody>
+  ${grade.map((g, i) => `<tr class="${hlFirst && i === 0 ? 'hl' : ''}"><td class="muted">${g[0]}</td><td><b>${g[1]}</b></td><td>${g[2]}</td><td>${g[3]}</td><td>${g[4]}</td><td>${g[5]}</td><td>${st(g[6])}</td>
+  <td style="text-align:right">${g[6] === 'ho' ? '<span class="muted">🔒 travada</span>' : g[6] === 'ec' ? '<a class="btn sm warn" href="#coord-conflito">Resolver</a>' : '<a class="btn sm" href="#coord-alocar">Editar</a>'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+function gradeBody(hl) {
+  return `
+  <div class="row"><div class="grow"><h1>Grade · Engenharia de Software</h1><div class="sub">7 ofertas · alterações salvas automaticamente ✓ há 5 s</div></div>
+    <button class="btn">Exportar prévia</button><button class="btn ok" disabled title="Há pendências e conflitos no curso">Homologar curso</button></div>
+  <div class="grid4">
+    <div class="card kpi"><div class="n">2</div><div class="l">${st('ni')}</div></div>
+    <div class="card kpi"><div class="n">2</div><div class="l">${st('ra')}</div></div>
+    <div class="card kpi"><div class="n">1</div><div class="l">${st('ec')}</div></div>
+    <div class="card kpi"><div class="n">2</div><div class="l">${st('ho')}</div></div>
+  </div>
+  <div class="card" style="padding:0">${gradeTable(hl)}</div>`;
+}
+
+/* ------------------ telas ------------------ */
+const S = {};
+S['login'] = () => `<div class="login">
+  <div class="art"><div class="logo" style="padding:0"><div class="mark">SV</div><div>SVAD<small>Sistema de Validação e Alocação Docente</small></div></div>
+    <div><h2>Bem-vindo ao SVAD</h2>
+    <p style="color:#b9cde3;max-width:440px">Monte a grade do semestre e aloque professores sem choques de horário, tudo em um só lugar.</p></div>
+    <small style="color:#8fb0d3">© 2026 SVAD · Todos os direitos reservados</small></div>
+  <div class="form"><div style="width:360px">
+    <h1>Entrar</h1><div class="sub" style="margin-bottom:22px">Use seu e-mail institucional.</div>
+    <div class="field"><label>E-mail</label><input value="marina.souza@instituicao.edu.br"></div>
+    <div class="field"><label>Senha</label><input type="password" value="••••••••••"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:18px"><label style="font-weight:400;display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" style="width:auto" checked> Manter conectado</label><a class="muted" href="#">Esqueci a senha</a></div>
+    <a class="btn pri" style="display:block;text-align:center;padding:11px" href="#coord-grade">Entrar</a>
+
+  </div></div></div>`;
+
+S['coord-grade'] = () => shell('coord', 'coord-grade', 'Coordenação / <b>Grade do curso</b>', gradeBody(false));
+
+S['coord-pendencias'] = () => shell('coord', 'coord-grade', 'Coordenação / <b>Grade do curso</b>', gradeBody(false),
+  `<div class="pop"><div class="ph">Pendências (4)<span class="grow"></span><a class="muted" href="#coord-grade" style="font-weight:400">fechar ✕</a></div>
+   <div class="pi"><span class="dot" style="background:var(--orange)"></span><div class="grow"><b>Conflito</b> · Algoritmos A (ter 19:00) com Ciência da Computação<br><a href="#coord-conflito" style="color:var(--brand-2)">Resolver →</a></div></div>
+   <div class="pi"><span class="dot" style="background:var(--yellow)"></span><div class="grow"><b>Rascunho</b> · IHC A sem horário definido<br><a href="#coord-alocar" style="color:var(--brand-2)">Completar →</a></div></div>
+   <div class="pi"><span class="dot" style="background:var(--gray)"></span><div class="grow"><b>Não iniciado</b> · Estruturas de Dados A, Arquitetura de Software A<br><a href="#coord-alocar" style="color:var(--brand-2)">Alocar →</a></div></div>
+   <div class="pi"><span class="dot" style="background:var(--brand-2)"></span><div class="grow"><b>Solicitação</b> · Prof. Bruno Alves pediu alteração fora do prazo<br><a href="#coord-solicitacoes" style="color:var(--brand-2)">Analisar →</a></div></div></div>`);
+
+S['coord-alocar'] = () => shell('coord', 'coord-grade', 'Coordenação / Grade / <b>Alocar docente</b>', `
+  <div class="row"><div class="grow"><h1>Estruturas de Dados · Turma A</h1><div class="sub">ESW104 · 80 h · 2 aulas semanais</div></div>${st('ni')}</div>
+  <div class="grid2">
+    <div class="card"><h2>Aula 1</h2>
+      <div class="field"><label>Docente</label><select><option>Ana Lima · DOC-000123</option></select><div class="hint">Só aparecem docentes ativos vinculados ao curso. <a href="#coord-docente" style="color:var(--brand-2)">Cadastrar ou vincular docente</a></div></div>
+      <div class="row"><div class="field grow"><label>Dia da semana</label><select><option>Terça-feira</option></select></div>
+        <div class="field grow"><label>Início</label><input value="19:00"></div><div class="field grow"><label>Fim</label><input value="20:40"></div></div>
+      <div class="alert warn"><span>⚠</span><div><b>Choque detectado com Algoritmos e Programação · Turma A (mesmo curso).</b><br>Mesmo horário e mesmo docente. Confirme se as turmas terão aula juntas.</div></div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end"><a class="btn" href="#coord-grade">Voltar</a><a class="btn pri" href="#coord-unificacao">Continuar</a></div>
+    </div>
+    <div class="card"><h2>Disponibilidade de Ana Lima</h2>
+      <div class="matrix" style="grid-template-columns:70px repeat(6,1fr)">
+        <div></div>${['Seg','Ter','Qua','Qui','Sex','Sáb'].map(d => `<div class="h">${d}</div>`).join('')}
+        ${[['19:00', [0,2,0,2,1,0]], ['20:50', [1,1,0,1,0,0]]].map(([t, v]) => `<div class="t">${t}</div>` + v.map(x => `<div class="cell ${x === 1 ? 'on' : x === 2 ? 'used' : ''}">${x === 1 ? 'livre' : x === 2 ? 'alocada' : '—'}</div>`).join('')).join('')}
+      </div>
+      <div class="legend" style="margin-top:12px;font-size:12px"><span class="cell on" style="height:auto;padding:2px 8px">livre</span><span class="cell used" style="height:auto;padding:2px 8px">já alocada</span><span class="cell" style="height:auto;padding:2px 8px">indisponível</span></div>
+    </div>
+  </div>`);
+
+S['coord-unificacao'] = () => shell('coord', 'coord-grade', 'Coordenação / Grade / <b>Alocar docente</b>', gradeBody(false), `
+  <div class="overlay"><div class="modal"><div class="mh"><div class="ic" style="background:var(--brand-soft)">⇄</div>
+    <div><h2 style="margin:0">As turmas estarão juntas nessa aula?</h2><div class="sub">Regra RN-003 · unificação de turmas no mesmo curso</div></div></div>
+    <div class="mb"><p style="margin-top:0">A professora <b>Ana Lima</b> já está alocada no mesmo horário em outra turma da <b>mesma disciplina</b>:</p>
+      <table><tr><th>Turma</th><th>Disciplina</th><th>Horário</th></tr>
+      <tr><td>A</td><td>Algoritmos e Programação</td><td>Ter 19:00–20:40</td></tr>
+      <tr class="hl"><td>B (nova)</td><td>Algoritmos e Programação</td><td>Ter 19:00–20:40</td></tr></table>
+      <div class="field" style="margin-top:14px"><label>Observação (opcional)</label><input placeholder="Ex.: aula prática conjunta no laboratório 3"></div>
+      <div class="hint">A unificação fica registrada com seu nome, data e hora.</div></div>
+    <div class="mf"><a class="btn" href="#coord-grade">Não, escolher outro horário</a><a class="btn pri" href="#coord-grade">Sim, unificar turmas</a></div></div></div>`);
+
+S['coord-conflito'] = () => shell('coord', 'coord-conflitos', 'Coordenação / Conflitos / <b>CF-0042</b>', gradeBody(true), `
+  <div class="overlay"><div class="modal wide"><div class="mh"><div class="ic" style="background:var(--orange-bg);color:var(--orange)">⚠</div>
+    <div class="grow"><h2 style="margin:0">Conflito de horário entre cursos</h2><div class="sub">Ana Lima · Terça-feira · 19:00–20:40 · detectado agora</div></div>${st('ec')}</div>
+    <div class="mb">
+      <table><tr><th>Curso</th><th>Oferta</th><th>Coordenação</th><th>Status</th></tr>
+        <tr class="hl"><td><b>Eng. de Software</b> (seu curso)</td><td>Algoritmos e Programação · A</td><td>Marina Souza</td><td>${st('ec')}</td></tr>
+        <tr><td><b>Ciência da Computação</b></td><td>Lógica de Programação · C</td><td>João Ferreira</td><td>${st('ec')}</td></tr></table>
+      <div class="hint" style="margin:8px 0 16px">Os dois coordenadores e a professora foram notificados. Nenhuma das ofertas pode ser homologada até a resolução.</div>
+      <div class="ia"><h3>✦ Sugestões de horário (IA)</h3><div class="sub" style="margin-bottom:12px">Horários em que a professora está disponível e a turma está livre, sem gerar novos choques.</div>
+        <div class="sugg"><div class="rank">1</div><div class="grow"><b>Quinta-feira · 19:00–20:40</b><br><span class="muted">Mesmo horário em outro dia · professora disponível · turma livre</span></div><span class="score">94%</span><a class="btn sm pri" href="#coord-grade">Aplicar</a></div>
+        <div class="sugg"><div class="rank">2</div><div class="grow"><b>Terça-feira · 20:50–22:30</b><br><span class="muted">Mesmo dia, horário seguinte · sem janela na agenda</span></div><span class="score">88%</span><a class="btn sm" href="#coord-grade">Aplicar</a></div>
+        <div class="sugg" style="margin:0"><div class="rank">3</div><div class="grow"><b>Segunda-feira · 20:50–22:30</b><br><span class="muted">Professora disponível · turma livre</span></div><span class="score">71%</span><a class="btn sm" href="#coord-grade">Aplicar</a></div>
+      </div></div>
+    <div class="mf"><a class="btn ghost" href="#coord-grade">Fechar</a><a class="btn" href="#coord-alocar">Alterar manualmente</a><a class="btn" href="#coord-grade">Mensagem ao coordenador de CC</a></div></div></div>`);
+
+S['coord-homologado'] = () => shell('coord', 'coord-grade', 'Coordenação / Grade / <b>Alocar docente</b>', gradeBody(false), `
+  <div class="overlay"><div class="modal"><div class="mh"><div class="ic" style="background:var(--red-bg);color:var(--red)">⦸</div>
+    <div><h2 style="margin:0">Horário indisponível</h2><div class="sub">Regra RN-002 · oferta já homologada</div></div></div>
+    <div class="mb"><p style="margin-top:0"><b>Rafael Costa</b> já está alocado em <b>Sistemas de Informação · Banco de Dados · Turma B</b> na segunda-feira, 19:00–20:40, e essa oferta está ${st('ho')}.</p>
+      <p>Alocações em ofertas homologadas não podem ser alteradas diretamente. Escolha outro horário ou abra um chamado para a Gestão Acadêmica avaliar a reabertura.</p></div>
+    <div class="mf"><a class="btn" href="#coord-alocar">Escolher outro horário</a><a class="btn pri" href="#coord-grade">Abrir chamado ↗</a></div></div></div>`);
+
+S['coord-docente'] = () => shell('coord', 'coord-docentes', 'Coordenação / Docentes / <b>Cadastrar ou vincular</b>', `
+  <div><h1>Cadastrar ou vincular docente</h1><div class="sub">Comece pelo CPF: se o docente já existir, basta vinculá-lo ao seu curso.</div></div>
+  <div class="grid2">
+    <div class="card"><h2>Dados do docente</h2>
+      <div class="field"><label>CPF</label><input value="123.456.789-09"></div>
+      <div class="alert info" style="margin-bottom:14px"><span>ℹ</span><div><b>Docente já cadastrado no sistema.</b><br>Encontramos este CPF no cadastro de outra coordenação. Nenhum registro novo será criado.</div></div>
+      <div class="field"><label>Nome</label><input value="Ana Lima" disabled></div>
+      <div class="field"><label>E-mail</label><input value="ana.lima@instituicao.edu.br" disabled></div>
+    </div>
+    <div class="card" style="border-color:#b7cde6"><h2>Vínculo rápido</h2>
+      <div class="row" style="margin-bottom:14px"><div class="avatar">AL</div><div class="grow"><b>Ana Lima</b><br><span class="muted">DOC-000123 · CPF ***.456.789-**</span></div>${st('ho').replace('Homologado','Ativo')}</div>
+      <table><tr><th>Cursos vinculados</th></tr><tr><td>Ciência da Computação</td></tr><tr><td>Sistemas de Informação</td></tr></table>
+      <div class="field" style="margin-top:14px"><label>Vincular ao curso</label><select><option>Engenharia de Software</option></select></div>
+      <a class="btn pri" style="display:block;text-align:center" href="#coord-alocar">Vincular ao meu curso</a>
+    </div>
+  </div>`);
+
+S['coord-solicitacoes'] = () => shell('coord', 'coord-solicitacoes', 'Coordenação / <b>Solicitações fora do prazo</b>', `
+  <div><h1>Solicitações de alteração fora do prazo</h1><div class="sub">Regra RN-005 · prazo de disponibilidade encerrado em 30/11/2026</div></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Professor</th><th>Alteração pedida</th><th>Justificativa</th><th>Enviada</th><th></th></tr></thead><tbody>
+    <tr><td><b>Bruno Alves</b></td><td>Remover sexta 19:00–20:40<br>Incluir quarta 19:00–20:40</td><td>Mudança de horário em outro vínculo empregatício a partir de fevereiro.</td><td>02/12 10:14</td><td style="white-space:nowrap"><button class="btn sm">Recusar</button> <button class="btn sm ok">Aprovar</button></td></tr>
+    <tr><td><b>Paula Nunes</b></td><td>Incluir sábado 08:00–11:30</td><td>Disponibilidade para aulas de reposição.</td><td>03/12 16:40</td><td style="white-space:nowrap"><button class="btn sm">Recusar</button> <button class="btn sm ok">Aprovar</button></td></tr>
+  </tbody></table></div>`);
+
+S['coord-conflitos'] = S['coord-conflito'];
+S['coord-docentes'] = S['coord-docente'];
+
+S['prof-disponibilidade'] = () => shell('prof', 'prof-disponibilidade', 'Professor / <b>Disponibilidade</b>', `
+  <div class="row"><div class="grow"><h1>Minha disponibilidade · 2027.1</h1><div class="sub">Clique nos horários para marcar ou desmarcar. Salvo automaticamente.</div></div>
+    <div class="alert info" style="padding:8px 12px"><span>◷</span><div>Prazo para alterações: <b>30/11/2026</b> (faltam 22 dias)</div></div></div>
+  <div class="card"><div class="matrix">
+    <div></div>${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(d => `<div class="h">${d}</div>`).join('')}
+    ${[['08:00–09:40',[0,0,0,0,0,1]],['09:50–11:30',[0,0,0,0,0,1]],['13:30–15:10',[0,1,0,0,0,0]],['15:20–17:00',[0,1,0,0,0,0]],['19:00–20:40',[0,2,1,2,1,0]],['20:50–22:30',[1,1,0,1,0,0]]]
+      .map(([t, v]) => `<div class="t">${t}</div>` + v.map(x => `<div class="cell ${x === 1 ? 'on' : x === 2 ? 'used' : ''}">${x === 1 ? '✓ disponível' : x === 2 ? 'alocada' : '+'}</div>`).join('')).join('')}
+  </div>
+  <div class="row" style="margin-top:14px"><div class="legend grow" style="font-size:12px"><span class="cell on" style="height:auto;padding:2px 8px">✓ disponível</span><span class="cell used" style="height:auto;padding:2px 8px">já alocada por um curso</span><span class="cell" style="height:auto;padding:2px 8px">+ indisponível</span></div>
+  <span class="muted">10 horários disponíveis · 2 já alocados</span></div></div>
+  <div class="card row"><div class="grow"><b>Precisa mudar depois do prazo?</b><div class="sub">A alteração vira uma solicitação com justificativa para a coordenação aprovar.</div></div><button class="btn">Solicitar alteração</button></div>`, '', 1);
+
+S['prof-agenda'] = () => shell('prof', 'prof-agenda', 'Professor / <b>Minha agenda</b>', `
+  <div><h1>Minha agenda · 2027.1</h1><div class="sub">Onde e em quais cursos sua disponibilidade foi usada.</div></div>
+  <div class="alert warn"><span>⚠</span><div><b>Uma alocação sua está em conflito.</b> As coordenações de Eng. de Software e Ciência da Computação já foram avisadas e estão resolvendo.</div></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Dia</th><th>Horário</th><th>Curso</th><th>Disciplina</th><th>Turma</th><th>Status</th></tr></thead><tbody>
+    <tr class="hl"><td>Terça</td><td>19:00–20:40</td><td>Eng. de Software</td><td>Algoritmos e Programação</td><td>A</td><td>${st('ec')}</td></tr>
+    <tr class="hl"><td>Terça</td><td>19:00–20:40</td><td>Ciência da Computação</td><td>Lógica de Programação</td><td>C</td><td>${st('ec')}</td></tr>
+    <tr><td>Quinta</td><td>19:00–20:40</td><td>Eng. de Software</td><td>Algoritmos e Programação</td><td>B</td><td>${st('ra')}</td></tr>
+    <tr><td>Quarta</td><td>20:50–22:30</td><td>Sistemas de Informação</td><td>Algoritmos Avançados</td><td>A</td><td>${st('ho')}</td></tr>
+  </tbody></table></div>`, '', 1);
+
+S['sec-painel'] = () => shell('sec', 'sec-painel', 'Secretaria / <b>Ofertas homologadas</b>', `
+  <div class="row"><div class="grow"><h1>Ofertas homologadas</h1><div class="sub">Somente ofertas no status ${st('ho')} aparecem aqui.</div></div>
+    <select style="width:260px"><option>Engenharia de Software</option></select><button class="btn pri">⇩ Exportar XLSX</button></div>
+  <div class="alert info"><span>☰</span><div>Seu acesso a este curso foi registrado em <b>08/11/2026 às 14:32</b> (RN-007). Exportações também são registradas.</div></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Código</th><th>Disciplina</th><th>Turma</th><th>Docente</th><th>Matrícula</th><th>Dia / horário</th><th>Homologada</th><th></th></tr></thead><tbody>
+    <tr><td class="muted">ESW102</td><td><b>Banco de Dados I</b></td><td>A</td><td>Rafael Costa</td><td>DOC-000087</td><td>Seg 19:00–20:40</td><td>05/11 · Marina S.</td><td><a class="btn sm" href="#sec-apontamento">Apontar divergência</a></td></tr>
+    <tr><td class="muted">ESW103</td><td><b>Engenharia de Requisitos</b></td><td>A</td><td>Paula Nunes</td><td>DOC-000102</td><td>Qua 20:50–22:30</td><td>06/11 · Marina S.</td><td><a class="btn sm" href="#sec-apontamento">Apontar divergência</a></td></tr>
+  </tbody></table></div>`, '', 0);
+
+S['sec-apontamento'] = () => S['sec-painel']().replace('</main>', '</main>') + `
+  <div class="overlay"><div class="modal"><div class="mh"><div class="ic" style="background:var(--yellow-bg);color:var(--yellow)">✎</div>
+    <div><h2 style="margin:0">Registrar apontamento cadastral</h2><div class="sub">Banco de Dados I · Turma A · Rafael Costa</div></div></div>
+    <div class="mb">
+      <div class="field"><label>Tipo de divergência</label><select><option>Docente não localizado no sistema oficial</option><option>Matrícula duplicada</option><option>Outro</option></select></div>
+      <div class="field"><label>Descrição</label><textarea rows="3">Matrícula DOC-000087 não encontrada no cadastro de RH do sistema acadêmico.</textarea></div>
+      <div class="alert warn"><span>↩</span><div>A oferta voltará para ${st('ra')}, a coordenação será notificada e um alerta aparecerá no painel da Gestão.</div></div></div>
+    <div class="mf"><a class="btn" href="#sec-painel">Cancelar</a><a class="btn pri" href="#sec-painel">Registrar e devolver</a></div></div></div>`;
+
+S['sec-docentes'] = () => shell('sec', 'sec-docentes', 'Secretaria / <b>Docentes</b>', `
+  <div class="row"><div class="grow"><h1>Docentes</h1><div class="sub">Inativação de docentes desligados (RN-010)</div></div><input style="width:280px" placeholder="Buscar por nome, CPF ou matrícula"></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Docente</th><th>Matrícula</th><th>CPF</th><th>Cursos</th><th>Situação</th><th></th></tr></thead><tbody>
+    <tr><td><b>Ana Lima</b></td><td>DOC-000123</td><td>123.456.789-09</td><td>3</td><td>${st('ho').replace('Homologado','Ativo')}</td><td><button class="btn sm">Inativar</button></td></tr>
+    <tr><td><b>Rafael Costa</b></td><td>DOC-000087</td><td>987.654.321-00</td><td>2</td><td>${st('ho').replace('Homologado','Ativo')}</td><td><button class="btn sm">Inativar</button></td></tr>
+    <tr><td><b>Sérgio Ramos</b></td><td>DOC-000041</td><td>111.222.333-96</td><td>1</td><td>${st('in')}</td><td class="muted">desde 12/10/2026</td></tr>
+  </tbody></table></div>`, '', 0);
+
+S['gest-dashboard'] = () => shell('gest', 'gest-dashboard', 'Gestão / <b>Dashboard</b>', `
+  <div class="row"><div class="grow"><h1>Andamento da alocação · 2027.1</h1><div class="sub">Cursos ordenados por prioridade: Não Iniciado → Rascunho → Em Conflito</div></div><span class="tag">Prazo de alocação: 15/12/2026 · faltam 37 dias</span></div>
+  <div class="grid4">
+    <div class="card kpi"><div class="n">312</div><div class="l">Ofertas no semestre</div></div>
+    <div class="card kpi"><div class="n" style="color:var(--green)">58%</div><div class="l">Homologadas</div></div>
+    <div class="card kpi"><div class="n" style="color:var(--orange)">6</div><div class="l">Conflitos abertos</div></div>
+    <div class="card kpi"><div class="n" style="color:var(--yellow)">2</div><div class="l">Devoluções da Secretaria</div></div>
+  </div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Curso</th><th>Coordenação</th><th style="width:34%">Progresso</th><th>Não inic.</th><th>Rascunho</th><th>Conflito</th><th>Homol.</th></tr></thead><tbody>
+  ${[['Arquitetura e Urbanismo','Lúcia Rocha',[18,10,0,12]],['Ciência da Computação','João Ferreira',[6,14,3,37]],['Engenharia de Software','Marina Souza',[2,2,1,2]],['Sistemas de Informação','Pedro Lins',[0,5,2,48]],['Administração','Clara Dias',[0,0,0,64]]]
+    .map(([c, k, v]) => { const t = v.reduce((a, b) => a + b); const w = v.map(x => (x / t * 100).toFixed(1));
+      return `<tr><td><b>${c}</b></td><td>${k}</td><td><div class="bar"><i style="width:${w[0]}%;background:#b6bdc6"></i><i style="width:${w[1]}%;background:#e9bf3a"></i><i style="width:${w[2]}%;background:var(--orange)"></i><i style="width:${w[3]}%;background:var(--green)"></i></div></td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <div class="alert warn"><span>↩</span><div><b>Devolução da Secretaria:</b> Banco de Dados I (Eng. de Software) voltou para Rascunho, porque a matrícula do docente não foi localizada no sistema oficial.</div></div>`, '', 2);
+
+S['gest-semestre'] = () => shell('gest', 'gest-semestre', 'Gestão / <b>Semestre e prazos</b>', `
+  <div><h1>Semestre 2027.1</h1><div class="sub">Os prazos valem para todos os cursos.</div></div>
+  <div class="grid2"><div class="card"><h2>Datas</h2>
+    <div class="row"><div class="field grow"><label>Início das aulas</label><input value="08/02/2027"></div><div class="field grow"><label>Fim das aulas</label><input value="30/06/2027"></div></div>
+    <div class="row"><div class="field grow"><label>Prazo de disponibilidade (professores)</label><input value="30/11/2026"></div><div class="field grow"><label>Prazo de alocação (coordenadores)</label><input value="15/12/2026"></div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri">Salvar</button></div></div>
+  <div class="card"><h2>Linha do tempo</h2>
+    <div class="alert ok" style="margin-bottom:10px"><span>✓</span><div>Importação do sistema principal · 312 ofertas · 01/11</div></div>
+    <div class="alert info" style="margin-bottom:10px"><span>◷</span><div>Professores declaram disponibilidade · até 30/11</div></div>
+    <div class="alert info" style="margin-bottom:10px"><span>▦</span><div>Coordenadores alocam e homologam · até 15/12</div></div>
+    <div class="alert info"><span>☰</span><div>Secretaria registra no sistema oficial · a partir das homologações</div></div></div></div>`, '', 2);
+
+S['gest-auditoria'] = () => shell('gest', 'gest-auditoria', 'Gestão / <b>Auditoria</b>', `
+  <div class="row"><div class="grow"><h1>Auditoria</h1><div class="sub">Registros somente-inclusão: não podem ser editados nem excluídos.</div></div><select style="width:220px"><option>Todos os cursos</option></select><select style="width:180px"><option>Últimos 7 dias</option></select></div>
+  <div class="card"><div class="tabs"><a class="on" href="#gest-auditoria">Transições de status</a><a href="#gest-auditoria">Acessos da Secretaria</a><a href="#gest-auditoria">Alterações cadastrais</a></div>
+  <table><thead><tr><th>Data/hora</th><th>Oferta</th><th>De → Para</th><th>Motivo</th><th>Autor</th></tr></thead><tbody>
+    <tr><td>08/11 14:40</td><td>Banco de Dados I · A (ESW)</td><td>${st('ho')} → ${st('ra')}</td><td>Divergência cadastral</td><td>Carlos Mendes (Secretaria)</td></tr>
+    <tr><td>08/11 14:05</td><td>Algoritmos e Programação · A (ESW)</td><td>${st('ra')} → ${st('ec')}</td><td>Conflito CF-0042</td><td>Sistema</td></tr>
+    <tr><td>06/11 11:12</td><td>Eng. de Requisitos · A (ESW)</td><td>${st('ra')} → ${st('ho')}</td><td>Homologação</td><td>Marina Souza</td></tr>
+    <tr><td>05/11 17:30</td><td>Banco de Dados I · A (ESW)</td><td>${st('ra')} → ${st('ho')}</td><td>Homologação</td><td>Marina Souza</td></tr>
+    <tr><td>01/11 09:00</td><td>312 ofertas</td><td>— → ${st('ni')}</td><td>Importação inicial</td><td>Helena Prado</td></tr>
+  </tbody></table></div>`, '', 2);
+
+S['gest-importacao'] = () => shell('gest', 'gest-importacao', 'Gestão / <b>Importação</b>', `
+  <div><h1>Importação do sistema acadêmico principal</h1><div class="sub">Cursos, disciplinas e ofertas · chave: código da disciplina</div></div>
+  <div class="grid2"><div class="card"><h2>Enviar arquivo</h2>
+    <div style="border:2px dashed #cfd6df;border-radius:12px;padding:34px;text-align:center"><div style="font-size:30px">⇪</div><b>Arraste o arquivo CSV ou XLSX</b><div class="sub">ou clique para selecionar · máx. 10 MB</div></div>
+    <div class="hint" style="margin-top:10px">Colunas: codigo_disciplina, nome_disciplina, carga_horaria, codigo_curso, nome_curso, turma</div></div>
+  <div class="card"><h2>Última importação</h2>
+    <div class="alert ok" style="margin-bottom:12px"><span>✓</span><div><b>oferta_2027_1.xlsx</b> · 01/11 09:00<br>318 linhas · <b>312 importadas</b> · 6 rejeitadas</div></div>
+    <table><tr><th>Linha</th><th>Erro</th></tr><tr><td>44</td><td>Código de disciplina vazio</td></tr><tr><td>97</td><td>Carga horária inválida ("80h")</td></tr><tr><td>210</td><td>Curso "ADM-N" não encontrado</td></tr></table></div></div>`, '', 2);
+
+/* ------------------ roteador ------------------ */
+const TITULOS = {
+  'login': 'Login', 'coord-grade': 'Coordenador · Grade do curso', 'coord-pendencias': 'Coordenador · Central de pendências',
+  'coord-alocar': 'Coordenador · Alocar docente', 'coord-unificacao': 'Coordenador · Unificação de turmas',
+  'coord-conflito': 'Coordenador · Conflito + sugestões IA', 'coord-homologado': 'Coordenador · Choque com oferta homologada',
+  'coord-docente': 'Coordenador · Cadastro/vínculo por CPF', 'coord-solicitacoes': 'Coordenador · Solicitações fora do prazo',
+  'prof-disponibilidade': 'Professor · Disponibilidade', 'prof-agenda': 'Professor · Agenda',
+  'sec-painel': 'Secretaria · Ofertas homologadas', 'sec-apontamento': 'Secretaria · Apontamento cadastral', 'sec-docentes': 'Secretaria · Docentes',
+  'gest-dashboard': 'Gestão · Dashboard', 'gest-semestre': 'Gestão · Semestre e prazos', 'gest-auditoria': 'Gestão · Auditoria', 'gest-importacao': 'Gestão · Importação',
+};
+const nav = document.getElementById('nav');
+nav.innerHTML = Object.entries(TITULOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+nav.onchange = () => location.hash = nav.value;
+function render() {
+  const params = new URLSearchParams(location.search);
+  if (params.has('shot')) document.body.classList.add('shot');
+  const r = location.hash.slice(1) || 'login';
+  document.getElementById('root').innerHTML = (S[r] || S['login'])();
+  nav.value = TITULOS[r] ? r : 'login';
+  document.title = 'SVAD — ' + (TITULOS[r] || 'Login');
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
