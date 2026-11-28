@@ -1,0 +1,130 @@
+PASS src/modules/disponibilidade/janelas.spec.ts
+  janelas de disponibilidade
+    √ mescla janelas contíguas (intervalo de até 10 min entre aulas) (9 ms)
+    √ não mescla dias diferentes nem janelas distantes
+    √ subtrai um intervalo do meio (divide a janela)
+    √ subtrair de outro dia não altera nada (1 ms)
+    √ RN-015: aula precisa caber inteira em uma janela
+
+PASS src/modules/catalogo/status-oferta.spec.ts
+  status da oferta
+    √ sem aula preenchida = Não Iniciado (7 ms)
+    √ preenchimento parcial ou completo sem conflito = Rascunho (RN-011)
+    √ qualquer aula em conflito = Em Conflito (1 ms)
+    √ RN-014: só homologa oferta completa, sem conflito e com docente ativo (1 ms)
+
+PASS src/modules/sugestao-ia/motor.spec.ts
+  sugerirHorarios
+    √ devolve no máximo 3 sugestões, ordenadas por pontuação (8 ms)
+    √ nunca sugere horário que gere novo choque para o docente ou para a turma (1 ms)
+    √ só sugere dentro da disponibilidade declarada (RN-015) (1 ms)
+    √ mantém a duração da aula e não repete o horário em conflito
+    √ as sugestões não se sobrepõem entre si (diversidade)
+    √ explica o motivo de cada sugestão (transparência) (1 ms)
+    √ retorna lista vazia quando não há horário viável
+  recalibrarPesos
+    √ mantém os pesos base com pouco histórico
+    √ aumenta o peso de critérios que os coordenadores costumam aceitar (1 ms)
+
+PASS src/modules/conflitos/agrupamento.spec.ts
+  agruparConflitos
+    √ não há conflito quando as aulas não se sobrepõem (8 ms)
+    √ detecta choque entre duas aulas no mesmo dia e horário (RN-002) (1 ms)
+    √ agrupa N cursos no mesmo conflito por sobreposição transitiva (RN-012)
+    √ aulas da mesma unificação não conflitam entre si (RN-003) (1 ms)
+    √ unificadas ainda conflitam com uma terceira aula de outro curso
+    √ dias diferentes geram conflitos separados (1 ms)
+
+PASS src/common/util/cpf.spec.ts
+  CPF
+    √ valida dígitos verificadores (6 ms)
+    √ normaliza, formata e mascara
+    √ mascara todo campo cpf em respostas aninhadas, exceto para a Secretaria (1 ms)
+    √ regressão DEF-03: arquivos exportados passam sem alteração (1 ms)
+
+PASS src/modules/importacao/leitor-planilha.spec.ts
+  leitor de planilha
+    √ lê CSV com ponto e vírgula e normaliza códigos (9 ms)
+    √ rejeita linhas inválidas informando o motivo e a linha (1 ms)
+    √ lê XLSX (52 ms)
+    √ acusa colunas obrigatórias ausentes e formato não suportado (6 ms)
+
+--------------------------------|---------|----------|---------|---------|----------------------
+File                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s    
+--------------------------------|---------|----------|---------|---------|----------------------
+All files                       |   15.96 |    26.08 |   15.64 |   13.95 |                      
+ common                         |       0 |        0 |       0 |       0 |                      
+  eventos.ts                    |       0 |      100 |     100 |       0 | 2                    
+  saude.controller.ts           |       0 |        0 |       0 |       0 | 1-19                 
+  semestre-ativo.service.ts     |       0 |        0 |       0 |       0 | 1-20                 
+ common/auth                    |       0 |        0 |       0 |       0 |                      
+  decorators.ts                 |       0 |      100 |       0 |       0 | 1-16                 
+  escopo.service.ts             |       0 |        0 |       0 |       0 | 1-28                 
+  jwt.guard.ts                  |       0 |        0 |       0 |       0 | 1-26                 
+  papeis.guard.ts               |       0 |        0 |       0 |       0 | 1-18                 
+ common/erros                   |       0 |        0 |       0 |       0 |                      
+  filtro-erros.ts               |       0 |        0 |       0 |       0 | 1-50                 
+  negocio.exception.ts          |       0 |        0 |       0 |       0 | 1-15                 
+ common/interceptors            |    82.6 |    93.33 |      50 |   82.35 |                      
+  mascara-cpf.interceptor.ts    |    82.6 |    93.33 |      50 |   82.35 | 13-15                
+ common/prisma                  |       0 |      100 |       0 |       0 |                      
+  prisma.service.ts             |       0 |      100 |       0 |       0 | 1-14                 
+ common/util                    |   51.42 |       50 |   54.54 |   51.61 |                      
+  cpf.ts                        |     100 |    69.23 |     100 |     100 | 3,13,21-27           
+  tempo.ts                      |       0 |        0 |       0 |       0 | 1-31                 
+ modules/alocacao               |       0 |        0 |       0 |       0 |                      
+  alocacao.controller.ts        |       0 |      100 |       0 |       0 | 1-41                 
+  alocacao.dto.ts               |       0 |      100 |       0 |       0 | 1-35                 
+  alocacao.service.ts           |       0 |        0 |       0 |       0 | 1-244                
+ modules/auditoria              |       0 |        0 |       0 |       0 |                      
+  auditoria.controller.ts       |       0 |        0 |       0 |       0 | 1-44                 
+  auditoria.service.ts          |       0 |        0 |       0 |       0 | 1-133                
+ modules/auth                   |       0 |        0 |       0 |       0 |                      
+  auth.controller.ts            |       0 |      100 |       0 |       0 | 1-51                 
+  auth.dto.ts                   |       0 |      100 |     100 |       0 | 1-12                 
+  auth.service.ts               |       0 |        0 |       0 |       0 | 1-66                 
+ modules/catalogo               |    22.4 |       60 |   23.52 |      15 |                      
+  ofertas.controller.ts         |       0 |      100 |       0 |       0 | 1-58                 
+  ofertas.service.ts            |       0 |        0 |       0 |       0 | 1-187                
+  status-oferta.ts              |   96.55 |    94.73 |     100 |     100 | 33                   
+ modules/conflitos              |   20.66 |    38.46 |   20.51 |      20 |                      
+  agrupamento.ts                |   96.87 |      100 |   88.88 |     100 |                      
+  conflitos.controller.ts       |       0 |      100 |       0 |       0 | 1-23                 
+  conflitos.service.ts          |       0 |        0 |       0 |       0 | 1-209                
+ modules/disponibilidade        |   15.48 |    43.24 |      15 |   14.07 |                      
+  disponibilidade.controller.ts |       0 |      100 |       0 |       0 | 1-61                 
+  disponibilidade.dto.ts        |       0 |      100 |       0 |       0 | 1-46                 
+  disponibilidade.service.ts    |       0 |        0 |       0 |       0 | 1-186                
+  janelas.ts                    |     100 |      100 |     100 |     100 |                      
+ modules/docentes               |       0 |        0 |       0 |       0 |                      
+  docentes.controller.ts        |       0 |      100 |       0 |       0 | 1-44                 
+  docentes.dto.ts               |       0 |      100 |     100 |       0 | 1-25                 
+  docentes.service.ts           |       0 |        0 |       0 |       0 | 1-154                
+ modules/importacao             |   43.39 |       55 |   57.14 |   44.18 |                      
+  importacao.controller.ts      |       0 |      100 |       0 |       0 | 1-27                 
+  importacao.service.ts         |       0 |        0 |       0 |       0 | 1-84                 
+  leitor-planilha.ts            |   90.19 |    61.11 |     100 |     100 | 31-34,41-53,57,63-68 
+ modules/notificacoes           |       0 |        0 |       0 |       0 |                      
+  notificacoes.controller.ts    |       0 |      100 |       0 |       0 | 1-27                 
+  notificacoes.service.ts       |       0 |        0 |       0 |       0 | 1-54                 
+ modules/secretaria             |       0 |        0 |       0 |       0 |                      
+  secretaria.controller.ts      |       0 |        0 |       0 |       0 | 1-59                 
+  secretaria.service.ts         |       0 |        0 |       0 |       0 | 1-145                
+ modules/semestres              |       0 |        0 |       0 |       0 |                      
+  semestres.controller.ts       |       0 |      100 |       0 |       0 | 1-33                 
+  semestres.service.ts          |       0 |        0 |       0 |       0 | 1-81                 
+ modules/sugestao-ia            |   58.74 |    65.95 |   54.28 |   51.37 |                      
+  motor.ts                      |     100 |    91.17 |     100 |     100 | 55,81                
+  sugestao-ia.controller.ts     |       0 |        0 |       0 |       0 | 1-29                 
+  sugestao-ia.service.ts        |       0 |        0 |       0 |       0 | 1-88                 
+ modules/tempo-real             |       0 |        0 |       0 |       0 |                      
+  assinante-redis.ts            |       0 |        0 |       0 |       0 | 1-26                 
+  canal-redis.ts                |       0 |        0 |       0 |       0 | 1-25                 
+  notificacoes.gateway.ts       |       0 |        0 |       0 |       0 | 1-34                 
+  verificacao-concorrencia.ts   |       0 |        0 |       0 |       0 | 1-81                 
+--------------------------------|---------|----------|---------|---------|----------------------
+Test Suites: 6 passed, 6 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+Time:        12.775 s
+Ran all test suites.

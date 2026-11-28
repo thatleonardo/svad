@@ -1,0 +1,219 @@
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.warn
+    RNF-001 p95 = 23 ms (máx 28 ms)
+
+      148 |     tempos.sort((a, b) => a - b);
+      149 |     const p95 = tempos[Math.ceil(0.95 * tempos.length) - 1];
+    > 150 |     console.warn(`RNF-001 p95 = ${p95} ms (máx ${tempos.at(-1)} ms)`);
+          |             ^
+      151 |     expect(p95).toBeLessThan(1500);
+      152 |   });
+      153 | });
+
+      at Object.<anonymous> (test/alocacao.int-spec.ts:150:13)
+
+PASS test/alocacao.int-spec.ts (9.737 s)
+  Alocação e conflitos (integração)
+    √ CT-05 alocação sem choque fica em Rascunho e pode ser homologada (432 ms)
+    √ CT-06 choque entre cursos registra conflito, marca as ofertas e notifica os envolvidos (RN-002, RN-012) (609 ms)
+    √ CT-07 choque com oferta homologada é recusado e orienta chamado (RN-002) (324 ms)
+    √ CT-08 mesmo curso e disciplina pede confirmação; "Sim" registra a unificação sem conflito (RN-003) (347 ms)
+    √ CT-09 fora da disponibilidade pede confirmação (RN-015) (321 ms)
+    √ CT-10 homologação bloqueada com conflito; oferta homologada fica travada (RN-006, RN-014) (311 ms)
+    √ CT-11 duas gravações simultâneas do mesmo docente são serializadas e o choque é registrado (RN-004) (346 ms)
+    √ CT-12 IA sugere horários viáveis e aplicar a sugestão resolve o conflito (RF-019) (373 ms)
+    √ CT-12 professor não pode pedir sugestões (RBAC) (357 ms)
+    √ CT-19 RNF-001: validação de conflito responde em até 1,5 s (p95 de 20 gravações) (743 ms)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+PASS test/secretaria-gestao.int-spec.ts
+  Secretaria, Gestão e Professor (integração)
+    √ CT-13 consulta e exportação geram log imutável; exportação é arquivo (RN-007, regressão DEF-03) (405 ms)
+    √ CT-14 apontamento devolve a oferta para Rascunho e alerta coordenação e Gestão (RN-013) (378 ms)
+    √ CT-15 só a Secretaria inativa; aulas não homologadas do docente são liberadas (RN-010) (318 ms)
+    √ CT-16 dashboard prioriza Não Iniciado, Rascunho, Em Conflito; auditoria sem filtro funciona (RF-015, regressão DEF-04) (278 ms)
+    √ CT-17 professor altera disponibilidade dentro do prazo e consulta a agenda (RF-008, RF-010) (275 ms)
+    √ CT-17 fora do prazo exige solicitação; aprovação do coordenador aplica a mudança (RN-005) (536 ms)
+    √ CT-18 importação cria ofertas novas, rejeita linhas inválidas e não duplica ao reimportar (RF-001) (276 ms)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
+
+PASS test/acesso-docentes.int-spec.ts
+  Acesso e docentes (integração)
+    √ CT-01 login com credenciais válidas devolve token; senha errada devolve 401 (92 ms)
+    √ CT-01 rota protegida sem token devolve 401 (5 ms)
+    √ CT-02 RBAC: professor não acessa ofertas; coordenador não acessa curso de outro (92 ms)
+    √ CT-03 cadastro de CPF novo gera matrícula DOC-nnnnnn e vincula ao curso (RN-008/009) (54 ms)
+    √ CT-03 CPF inválido é recusado; CPF existente abre vínculo rápido sem duplicar — regressão DEF-01 (CPF mascarado no erro) (56 ms)
+    √ CT-03 Secretaria vê CPF completo (RNF-006) (45 ms)
+
+--------------------------------|---------|----------|---------|---------|-------------------------
+File                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s       
+--------------------------------|---------|----------|---------|---------|-------------------------
+All files                       |   82.18 |     61.3 |   75.12 |   83.57 |                         
+ common                         |   82.14 |       40 |      80 |    82.6 |                         
+  eventos.ts                    |     100 |      100 |     100 |     100 |                         
+  saude.controller.ts           |   69.23 |        0 |      50 |   63.63 | 15-19                   
+  semestre-ativo.service.ts     |   92.85 |    66.66 |     100 |     100 | 12                      
+ common/auth                    |   94.02 |    82.35 |     100 |      98 |                         
+  decorators.ts                 |     100 |      100 |     100 |     100 |                         
+  escopo.service.ts             |      90 |    66.66 |     100 |     100 | 18,27                   
+  jwt.guard.ts                  |    90.9 |    85.71 |     100 |   94.11 | 26                      
+  papeis.guard.ts               |     100 |      100 |     100 |     100 |                         
+ common/erros                   |   77.41 |    53.84 |     100 |   78.57 |                         
+  filtro-erros.ts               |   73.07 |       50 |     100 |   73.91 | 32-44                   
+  negocio.exception.ts          |     100 |      100 |     100 |     100 |                         
+ common/interceptors            |     100 |      100 |     100 |     100 |                         
+  mascara-cpf.interceptor.ts    |     100 |      100 |     100 |     100 |                         
+ common/prisma                  |     100 |      100 |     100 |     100 |                         
+  prisma.service.ts             |     100 |      100 |     100 |     100 |                         
+ common/util                    |   97.14 |    77.77 |     100 |     100 |                         
+  cpf.ts                        |   94.44 |    69.23 |     100 |     100 | 3-9,21-27               
+  tempo.ts                      |     100 |      100 |     100 |     100 |                         
+ modules/alocacao               |    74.7 |    68.33 |   57.14 |   75.33 |                         
+  alocacao.controller.ts        |      85 |      100 |      50 |   83.33 | 19,36,41                
+  alocacao.dto.ts               |     100 |      100 |     100 |     100 |                         
+  alocacao.service.ts           |   70.37 |    68.33 |   53.12 |   70.94 | 40-63,69,84,101,206-239 
+ modules/auditoria              |   96.82 |    69.69 |   92.59 |   98.11 |                         
+  auditoria.controller.ts       |     100 |    72.72 |     100 |     100 | 44                      
+  auditoria.service.ts          |   95.45 |    68.18 |   90.47 |   97.22 | 132                     
+ modules/auth                   |   70.42 |    63.15 |   41.66 |   73.01 |                         
+  auth.controller.ts            |   78.26 |      100 |      40 |   76.19 | 36-38,45,51             
+  auth.dto.ts                   |     100 |      100 |     100 |     100 |                         
+  auth.service.ts               |   62.79 |    63.15 |   42.85 |   67.56 | 25,39-58                
+ modules/catalogo               |    71.2 |    63.33 |    64.7 |      73 |                         
+  ofertas.controller.ts         |    82.6 |      100 |   42.85 |   80.95 | 23,40,52,58             
+  ofertas.service.ts            |   61.64 |    54.54 |   57.89 |   64.06 | 36-40,45-57,142-171     
+  status-oferta.ts              |    86.2 |    68.42 |     100 |     100 | 13-20,32-33,36          
+ modules/conflitos              |   91.33 |    73.07 |   84.61 |    91.3 |                         
+  agrupamento.ts                |     100 |      100 |     100 |     100 |                         
+  conflitos.controller.ts       |   84.61 |      100 |   33.33 |   81.81 | 18,23                   
+  conflitos.service.ts          |   89.52 |    56.25 |   85.18 |   90.12 | 150-168                 
+ modules/disponibilidade        |   82.58 |    54.05 |    77.5 |   84.44 |                         
+  disponibilidade.controller.ts |   88.46 |      100 |   66.66 |    87.5 | 36,49,61                
+  disponibilidade.dto.ts        |   95.45 |      100 |   66.66 |      95 | 37                      
+  disponibilidade.service.ts    |   83.13 |    47.61 |   86.36 |   84.72 | 91,108-115,126,181-186  
+  janelas.ts                    |    62.5 |     62.5 |   66.66 |   68.42 | 28-33                   
+ modules/docentes               |    87.5 |    35.29 |   85.71 |   90.36 |                         
+  docentes.controller.ts        |   90.47 |      100 |   71.42 |   94.44 | 26                      
+  docentes.dto.ts               |     100 |      100 |     100 |     100 |                         
+  docentes.service.ts           |   84.84 |    35.29 |   92.85 |    87.5 | 53-56,87,105,134        
+ modules/importacao             |   79.24 |     42.5 |   80.95 |   84.88 |                         
+  importacao.controller.ts      |   92.85 |      100 |   66.66 |   91.66 | 27                      
+  importacao.service.ts         |   92.68 |       75 |   83.33 |   94.44 | 27,84                   
+  leitor-planilha.ts            |    64.7 |    38.88 |   83.33 |   73.68 | 28-37,49                
+ modules/notificacoes           |   85.36 |    83.33 |   68.42 |   80.64 |                         
+  notificacoes.controller.ts    |   78.57 |      100 |      25 |      75 | 15,21,27                
+  notificacoes.service.ts       |   88.88 |    83.33 |      80 |   84.21 | 46-54                   
+ modules/secretaria             |   95.74 |    58.82 |    92.3 |   95.06 |                         
+  secretaria.controller.ts      |   95.65 |      100 |      80 |   95.23 | 59                      
+  secretaria.service.ts         |   95.77 |    54.83 |   95.23 |      95 | 116,120,145             
+ modules/semestres              |      60 |        0 |    12.5 |   59.25 |                         
+  semestres.controller.ts       |   76.47 |      100 |      20 |   73.33 | 15,21,27,33             
+  semestres.service.ts          |   53.48 |        0 |    9.09 |   53.84 | 37-81                   
+ modules/sugestao-ia            |   82.51 |    68.08 |   85.71 |   83.48 |                         
+  motor.ts                      |   77.38 |    70.58 |   94.73 |      75 | 131-147                 
+  sugestao-ia.controller.ts     |   93.33 |      100 |      75 |    92.3 | 29                      
+  sugestao-ia.service.ts        |   88.63 |    54.54 |      75 |    92.5 | 36,67,88                
+ modules/tempo-real             |   73.26 |       50 |   63.63 |   78.31 |                         
+  assinante-redis.ts            |   81.25 |      100 |      75 |   83.33 | 21-22                   
+  canal-redis.ts                |   52.63 |    66.66 |      40 |   61.53 | 13-15,24-25             
+  notificacoes.gateway.ts       |   63.15 |       20 |   66.66 |    62.5 | 20-26                   
+  verificacao-concorrencia.ts   |   82.97 |    55.55 |      70 |   88.09 | 41-42,53,69-70          
+--------------------------------|---------|----------|---------|---------|-------------------------
+Test Suites: 3 passed, 3 total
+Tests:       23 passed, 23 total
+Snapshots:   0 total
+Time:        14.75 s
+Ran all test suites.
