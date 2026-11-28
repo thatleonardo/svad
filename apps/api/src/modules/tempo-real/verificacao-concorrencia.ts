@@ -22,6 +22,9 @@ export class VerificacaoConcorrencia implements OnModuleDestroy {
   private readonly log = new Logger('Concorrencia');
   private readonly fila: Queue | null;
   private readonly conexao: Redis | null;
+  /** DEF-08: verificações locais agendadas/em andamento, canceladas ou aguardadas no encerramento. */
+  private readonly agendadas = new Set<NodeJS.Timeout>();
+  private readonly emAndamento = new Set<Promise<unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -44,7 +47,15 @@ export class VerificacaoConcorrencia implements OnModuleDestroy {
         attempts: 3,
       });
     } else {
-      setTimeout(() => void this.executar(e).catch((err) => this.log.error(err)), ATRASO_MS).unref();
+      const t = setTimeout(() => {
+        this.agendadas.delete(t);
+        const p = this.executar(e)
+          .catch((err) => this.log.error(err))
+          .finally(() => this.emAndamento.delete(p));
+        this.emAndamento.add(p);
+      }, ATRASO_MS);
+      t.unref();
+      this.agendadas.add(t);
     }
   }
 
@@ -62,6 +73,9 @@ export class VerificacaoConcorrencia implements OnModuleDestroy {
   }
 
   async onModuleDestroy() {
+    this.agendadas.forEach(clearTimeout);
+    this.agendadas.clear();
+    await Promise.allSettled([...this.emAndamento]);
     // DEF-06: não esperar indefinidamente pelo Redis ao encerrar
     if (this.fila) await Promise.race([this.fila.close(), new Promise((ok) => setTimeout(ok, 2000).unref())]).catch(() => undefined);
     await fecharRedis(this.conexao);
