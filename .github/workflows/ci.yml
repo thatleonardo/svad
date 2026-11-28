@@ -32,3 +32,24 @@ jobs:
         run: npm run test:int
       - name: Build
         run: npm run build
+
+  docker:
+    # sobe o ambiente completo como o professor vai usar e faz um teste de fumaça
+    runs-on: ubuntu-latest
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Teste de fumaça (saúde, login, grade e front-end)
+        run: |
+          curl -fsS http://localhost:3000/api/v1/saude
+          TOKEN=$(curl -fsS -X POST http://localhost:8080/api/v1/auth/login -H 'content-type: application/json' \
+            -d '{"email":"marina.souza@svad.edu.br","senha":"svad123"}' | jq -r .accessToken)
+          CURSO=$(curl -fsS http://localhost:8080/api/v1/cursos -H "Authorization: Bearer $TOKEN" | jq -r '.[0].id')
+          curl -fsS "http://localhost:8080/api/v1/ofertas?cursoId=$CURSO" -H "Authorization: Bearer $TOKEN" | jq 'length'
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          docker compose logs worker | grep -q 'Worker ouvindo'
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs
