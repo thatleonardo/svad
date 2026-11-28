@@ -37,7 +37,8 @@ export async function lerPlanilha(buffer: Buffer, nomeArquivo: string): Promise<
     return montar(linhas);
   }
   if (/\.csv$/i.test(nomeArquivo)) {
-    const texto = buffer.toString('utf-8').replace(/^﻿/, '');
+    const bruto = buffer.toString('utf-8');
+    const texto = bruto.charCodeAt(0) === 0xfeff ? bruto.slice(1) : bruto; // remove BOM do Excel
     const separador = (texto.split(/\r?\n/)[0].match(/;/g)?.length ?? 0) > 0 ? ';' : ',';
     const linhas = texto
       .split(/\r?\n/)
