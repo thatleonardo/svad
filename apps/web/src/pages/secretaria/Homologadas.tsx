@@ -77,10 +77,8 @@ export default function Homologadas() {
         }
       />
       {dados.data && (
-        <Aviso tipo="info" className="mb-4">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4" /> Seu acesso a este curso foi registrado em <strong>{dataHoraBr(dados.data.acessoRegistradoEm)}</strong> (RN-007). Exportações também são registradas.
-          </span>
+        <Aviso tipo="info" className="mb-4" titulo={<span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> Acesso registrado</span>}>
+          Seu acesso a este curso foi registrado em <strong>{dataHoraBr(dados.data.acessoRegistradoEm)}</strong> (RN-007). Exportações também são registradas.
         </Aviso>
       )}
       <Cartao>
@@ -95,7 +93,6 @@ export default function Homologadas() {
                 <th className={th}>Disciplina</th>
                 <th className={th}>Turma</th>
                 <th className={th}>Docente</th>
-                <th className={th}>Matrícula</th>
                 <th className={th}>Dia / horário</th>
                 <th className={th}>Homologada</th>
                 <th className={th}></th>
@@ -113,11 +110,10 @@ export default function Homologadas() {
                     {o.aulas.map((a, i) => (
                       <p key={i}>
                         {a.docente?.nome}
-                        <span className="block text-xs text-slate-500">CPF {a.docente?.cpf}</span>
+                        <span className="block whitespace-nowrap text-xs text-slate-500">{a.docente?.codigo} · CPF {a.docente?.cpf}</span>
                       </p>
                     ))}
                   </td>
-                  <td className={td}>{[...new Set(o.aulas.map((a) => a.docente?.codigo))].join(', ')}</td>
                   <td className={td}>
                     {o.aulas.map((a, i) => (
                       <p key={i} className="whitespace-nowrap">
@@ -197,7 +193,7 @@ function ModalApontamento({ oferta, aoFechar }: { oferta: OfertaHomologada; aoFe
           <AreaTexto id="ap-desc" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder={`Ex.: matrícula ${docentes[0]?.codigo ?? ''} não encontrada no cadastro do RH.`} />
         </Campo>
         <Aviso tipo="alerta">
-          A oferta voltará para <StatusBadge status={StatusOferta.RASCUNHO} />, a coordenação será notificada e um alerta aparecerá no painel da Gestão (RN-013).
+          A oferta voltará para <StatusBadge status={StatusOferta.RASCUNHO} />, a coordenação será notificada e um alerta aparecerá no painel da Gestão <span className="whitespace-nowrap">(RN-013)</span>.
         </Aviso>
       </div>
     </Modal>
