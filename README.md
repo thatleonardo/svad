@@ -2,13 +2,13 @@
 
 Plataforma web que valida **em tempo real** a alocação de professores em disciplinas e impede choques de horário entre cursos. Coordenadores montam a grade, professores declaram disponibilidade, a Secretaria consulta as ofertas homologadas (com auditoria) e a Gestão acompanha o semestre. Quando há conflito, um motor de sugestão indica horários alternativos viáveis.
 
-Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja [Registro de Utilização da IA](docs/ia/Registro_de_Utilização_da_IA.pdf).
+Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja [Registro de Utilização da IA](Registro_de_Utilização_da_IA.pdf).
 
 | Macro entrega | Situação |
 |---|---|
 | 1 · Concepção e requisitos | ✅ [`entregas/fase-1`](entregas/fase-1) |
 | 2 · Arquitetura, modelagem e protótipos | ✅ [`entregas/fase-2`](entregas/fase-2) |
-| 3 · Desenvolvimento, integração e qualidade | ✅ código, [`TestCasePlan.md`](TestCasePlan.md), [Registro de IA](docs/ia/Registro_de_Utilização_da_IA.pdf) |
+| 3 · Desenvolvimento, integração e qualidade | ✅ código, [`TestCasePlan.md`](TestCasePlan.md), [Registro de IA](entregas/fase-3/Registro_de_Utilização_da_IA.pdf) |
 | 4 · Implantação e apresentação | ⏳ |
 
 ---

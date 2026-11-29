@@ -167,7 +167,6 @@ O defeito também existia em produção: um `docker compose stop` ficaria espera
 
 ## 9. Limitações e próximos passos
 
-- A instalação do WSL 2, necessária ao Docker Desktop, depende de reinicialização e ficou com a equipe. Até lá, o `docker compose` é validado pelo CI, que já passa com os 5 serviços saudáveis.
 - Para a Macro Entrega 4: implantação, teste de carga (RNF-011), testes ponta a ponta no navegador e o Relatório de Utilização de IA, que consolida este registro com as Fases 1 a 4.
 - O diário contínuo de prompts segue em `docs/ia/registro-de-prompts.md`.
 

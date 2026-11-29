@@ -46,7 +46,7 @@ PHASES = {
 KICKERS = {"fase-1": "Macro Entrega 1", "fase-2": "Macro Entrega 2", "fase-3": "Macro Entrega 3"}
 # documentos cuja fonte não está em docs/<fase>/ e que também são copiados para dentro do projeto
 FONTES = {"fase-3": ROOT / "docs" / "ia"}
-COPIAS = {"Registro_de_Utilização_da_IA.pdf": ROOT / "docs" / "ia" / "Registro_de_Utilização_da_IA.pdf"}
+COPIAS = {"Registro_de_Utilização_da_IA.pdf": [ROOT / "docs" / "ia" / "Registro_de_Utilização_da_IA.pdf", ROOT / "Registro_de_Utilização_da_IA.pdf"]}
 
 # (fase, arquivo fonte, nome EXATO do PDF exigido no enunciado, título, título curto p/ cabeçalho)
 DOCS = [
@@ -214,9 +214,9 @@ def build(phase: str, src_name: str, pdf_name: str, title: str, short: str) -> N
         print(f"[ERRO] diagrama Mermaid com erro de sintaxe em {pdf_name}")
     n = finish(pdf, title, short, phase)
     print(f"[ok] {pdf.relative_to(ROOT)}  ({n} págs., {pdf.stat().st_size // 1024} KB)")
-    if pdf_name in COPIAS:
-        COPIAS[pdf_name].write_bytes(pdf.read_bytes())
-        print(f"[ok] cópia em {COPIAS[pdf_name].relative_to(ROOT)}")
+    for copia in COPIAS.get(pdf_name, []):
+        copia.write_bytes(pdf.read_bytes())
+        print(f"[ok] cópia em {copia.relative_to(ROOT)}")
 
 
 def main() -> None:
