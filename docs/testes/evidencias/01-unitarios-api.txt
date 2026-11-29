@@ -1,53 +1,53 @@
+PASS src/modules/conflitos/agrupamento.spec.ts
+  agruparConflitos
+    √ não há conflito quando as aulas não se sobrepõem (9 ms)
+    √ detecta choque entre duas aulas no mesmo dia e horário (RN-002) (1 ms)
+    √ agrupa N cursos no mesmo conflito por sobreposição transitiva (RN-012) (1 ms)
+    √ aulas da mesma unificação não conflitam entre si (RN-003)
+    √ unificadas ainda conflitam com uma terceira aula de outro curso (1 ms)
+    √ dias diferentes geram conflitos separados
+
+PASS src/modules/catalogo/status-oferta.spec.ts
+  status da oferta
+    √ sem aula preenchida = Não Iniciado (9 ms)
+    √ preenchimento parcial ou completo sem conflito = Rascunho (RN-011)
+    √ qualquer aula em conflito = Em Conflito
+    √ RN-014: só homologa oferta completa, sem conflito e com docente ativo (2 ms)
+
 PASS src/modules/disponibilidade/janelas.spec.ts
   janelas de disponibilidade
-    √ mescla janelas contíguas (intervalo de até 10 min entre aulas) (9 ms)
-    √ não mescla dias diferentes nem janelas distantes
+    √ mescla janelas contíguas (intervalo de até 10 min entre aulas) (8 ms)
+    √ não mescla dias diferentes nem janelas distantes (1 ms)
     √ subtrai um intervalo do meio (divide a janela)
     √ subtrair de outro dia não altera nada (1 ms)
     √ RN-015: aula precisa caber inteira em uma janela
 
-PASS src/modules/catalogo/status-oferta.spec.ts
-  status da oferta
-    √ sem aula preenchida = Não Iniciado (7 ms)
-    √ preenchimento parcial ou completo sem conflito = Rascunho (RN-011)
-    √ qualquer aula em conflito = Em Conflito (1 ms)
-    √ RN-014: só homologa oferta completa, sem conflito e com docente ativo (1 ms)
-
 PASS src/modules/sugestao-ia/motor.spec.ts
   sugerirHorarios
-    √ devolve no máximo 3 sugestões, ordenadas por pontuação (8 ms)
+    √ devolve no máximo 3 sugestões, ordenadas por pontuação (9 ms)
     √ nunca sugere horário que gere novo choque para o docente ou para a turma (1 ms)
     √ só sugere dentro da disponibilidade declarada (RN-015) (1 ms)
-    √ mantém a duração da aula e não repete o horário em conflito
+    √ mantém a duração da aula e não repete o horário em conflito (1 ms)
     √ as sugestões não se sobrepõem entre si (diversidade)
     √ explica o motivo de cada sugestão (transparência) (1 ms)
-    √ retorna lista vazia quando não há horário viável
+    √ retorna lista vazia quando não há horário viável (1 ms)
   recalibrarPesos
     √ mantém os pesos base com pouco histórico
     √ aumenta o peso de critérios que os coordenadores costumam aceitar (1 ms)
 
-PASS src/modules/conflitos/agrupamento.spec.ts
-  agruparConflitos
-    √ não há conflito quando as aulas não se sobrepõem (8 ms)
-    √ detecta choque entre duas aulas no mesmo dia e horário (RN-002) (1 ms)
-    √ agrupa N cursos no mesmo conflito por sobreposição transitiva (RN-012)
-    √ aulas da mesma unificação não conflitam entre si (RN-003) (1 ms)
-    √ unificadas ainda conflitam com uma terceira aula de outro curso
-    √ dias diferentes geram conflitos separados (1 ms)
-
 PASS src/common/util/cpf.spec.ts
   CPF
-    √ valida dígitos verificadores (6 ms)
+    √ valida dígitos verificadores (8 ms)
     √ normaliza, formata e mascara
-    √ mascara todo campo cpf em respostas aninhadas, exceto para a Secretaria (1 ms)
-    √ regressão DEF-03: arquivos exportados passam sem alteração (1 ms)
+    √ mascara todo campo cpf em respostas aninhadas, exceto para a Secretaria (2 ms)
+    √ regressão DEF-03: arquivos exportados passam sem alteração
 
-PASS src/modules/importacao/leitor-planilha.spec.ts
+PASS src/modules/importacao/leitor-planilha.spec.ts (5.188 s)
   leitor de planilha
-    √ lê CSV com ponto e vírgula e normaliza códigos (9 ms)
-    √ rejeita linhas inválidas informando o motivo e a linha (1 ms)
-    √ lê XLSX (52 ms)
-    √ acusa colunas obrigatórias ausentes e formato não suportado (6 ms)
+    √ lê CSV com ponto e vírgula e normaliza códigos (6 ms)
+    √ rejeita linhas inválidas informando o motivo e a linha
+    √ lê XLSX (79 ms)
+    √ acusa colunas obrigatórias ausentes e formato não suportado (7 ms)
 
 --------------------------------|---------|----------|---------|---------|----------------------
 File                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s    
@@ -126,5 +126,5 @@ All files                       |   15.96 |    26.08 |   15.64 |   13.95 |
 Test Suites: 6 passed, 6 total
 Tests:       32 passed, 32 total
 Snapshots:   0 total
-Time:        12.775 s
+Time:        14.904 s
 Ran all test suites.

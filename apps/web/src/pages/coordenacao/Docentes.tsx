@@ -174,7 +174,7 @@ export default function Docentes() {
                       <p className="font-medium">{d.nome}</p>
                       <p className="text-xs text-slate-500">{d.codigo}</p>
                     </td>
-                    <td className={td}>{d.cpf}</td>
+                    <td className={`${td} whitespace-nowrap`}>{d.cpf}</td>
                     <td className={td}>{d.cursos.map((c) => c.codigo).join(', ')}</td>
                     <td className={td}>
                       {d.status === 'ATIVO' ? (

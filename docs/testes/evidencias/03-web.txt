@@ -4,6 +4,7 @@
  ✓ src/lib/formato.test.ts > formato > converte HH:MM em minutos
  ✓ src/lib/formato.test.ts > formato > horários usuais têm 100 minutos
  ✓ src/lib/formato.test.ts > formato > descreve o horário da aula, inclusive incompleto (Rascunho)
+ ✓ src/lib/formato.test.ts > formato > datas puras não mudam de dia pelo fuso; instantes usam o fuso local (regressão DEF-12)
  ✓ src/lib/formato.test.ts > formato > gera iniciais do nome
  ✓ src/components/StatusBadge.test.tsx > StatusBadge > NAO_INICIADO mostra o texto "Não Iniciado" e um ícone decorativo
  ✓ src/components/StatusBadge.test.tsx > StatusBadge > RASCUNHO mostra o texto "Rascunho" e um ícone decorativo
@@ -16,7 +17,7 @@ stderr | src/pages/Login.test.tsx > Login > exibe a mensagem de credenciais inv�
  ✓ src/pages/Login.test.tsx > Login > exibe a mensagem de credenciais inválidas
 
  Test Files  3 passed (3)
-      Tests  9 passed (9)
-   Start at  16:05:14
-   Duration  1.34s (transform 114ms, setup 308ms, collect 471ms, tests 120ms, environment 1.77s, prepare 348ms)
+      Tests  10 passed (10)
+   Start at  21:58:58
+   Duration  1.42s (transform 105ms, setup 316ms, collect 497ms, tests 142ms, environment 1.78s, prepare 386ms)
 

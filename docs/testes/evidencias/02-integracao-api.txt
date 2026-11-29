@@ -49,7 +49,7 @@
       at popular (prisma/seed.ts:213:11)
 
   console.warn
-    RNF-001 p95 = 23 ms (máx 28 ms)
+    RNF-001 p95 = 24 ms (máx 29 ms)
 
       148 |     tempos.sort((a, b) => a - b);
       149 |     const p95 = tempos[Math.ceil(0.95 * tempos.length) - 1];
@@ -61,18 +61,23 @@
 
       at Object.<anonymous> (test/alocacao.int-spec.ts:150:13)
 
-PASS test/alocacao.int-spec.ts (9.737 s)
+PASS test/alocacao.int-spec.ts (10.975 s)
   Alocação e conflitos (integração)
-    √ CT-05 alocação sem choque fica em Rascunho e pode ser homologada (432 ms)
-    √ CT-06 choque entre cursos registra conflito, marca as ofertas e notifica os envolvidos (RN-002, RN-012) (609 ms)
-    √ CT-07 choque com oferta homologada é recusado e orienta chamado (RN-002) (324 ms)
-    √ CT-08 mesmo curso e disciplina pede confirmação; "Sim" registra a unificação sem conflito (RN-003) (347 ms)
-    √ CT-09 fora da disponibilidade pede confirmação (RN-015) (321 ms)
-    √ CT-10 homologação bloqueada com conflito; oferta homologada fica travada (RN-006, RN-014) (311 ms)
-    √ CT-11 duas gravações simultâneas do mesmo docente são serializadas e o choque é registrado (RN-004) (346 ms)
-    √ CT-12 IA sugere horários viáveis e aplicar a sugestão resolve o conflito (RF-019) (373 ms)
-    √ CT-12 professor não pode pedir sugestões (RBAC) (357 ms)
-    √ CT-19 RNF-001: validação de conflito responde em até 1,5 s (p95 de 20 gravações) (743 ms)
+    √ CT-05 alocação sem choque fica em Rascunho e pode ser homologada (504 ms)
+    √ CT-06 choque entre cursos registra conflito, marca as ofertas e notifica os envolvidos (RN-002, RN-012) (633 ms)
+    √ CT-07 choque com oferta homologada é recusado e orienta chamado (RN-002) (326 ms)
+    √ CT-08 mesmo curso e disciplina pede confirmação; "Sim" registra a unificação sem conflito (RN-003) (371 ms)
+    √ CT-09 fora da disponibilidade pede confirmação (RN-015) (338 ms)
+    √ CT-10 homologação bloqueada com conflito; oferta homologada fica travada (RN-006, RN-014) (334 ms)
+    √ CT-11 duas gravações simultâneas do mesmo docente são serializadas e o choque é registrado (RN-004) (496 ms)
+    √ CT-12 IA sugere horários viáveis e aplicar a sugestão resolve o conflito (RF-019) (407 ms)
+    √ CT-12 professor não pode pedir sugestões (RBAC) (355 ms)
+    √ CT-19 RNF-001: validação de conflito responde em até 1,5 s (p95 de 20 gravações) (783 ms)
+
+  console.log
+    Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
+
+      at popular (prisma/seed.ts:213:11)
 
   console.log
     Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
@@ -116,13 +121,14 @@ PASS test/alocacao.int-spec.ts (9.737 s)
 
 PASS test/secretaria-gestao.int-spec.ts
   Secretaria, Gestão e Professor (integração)
-    √ CT-13 consulta e exportação geram log imutável; exportação é arquivo (RN-007, regressão DEF-03) (405 ms)
-    √ CT-14 apontamento devolve a oferta para Rascunho e alerta coordenação e Gestão (RN-013) (378 ms)
-    √ CT-15 só a Secretaria inativa; aulas não homologadas do docente são liberadas (RN-010) (318 ms)
-    √ CT-16 dashboard prioriza Não Iniciado, Rascunho, Em Conflito; auditoria sem filtro funciona (RF-015, regressão DEF-04) (278 ms)
-    √ CT-17 professor altera disponibilidade dentro do prazo e consulta a agenda (RF-008, RF-010) (275 ms)
-    √ CT-17 fora do prazo exige solicitação; aprovação do coordenador aplica a mudança (RN-005) (536 ms)
-    √ CT-18 importação cria ofertas novas, rejeita linhas inválidas e não duplica ao reimportar (RF-001) (276 ms)
+    √ CT-13 consulta e exportação geram log imutável; exportação é arquivo (RN-007, regressão DEF-03) (427 ms)
+    √ CT-14 apontamento devolve a oferta para Rascunho e alerta coordenação e Gestão (RN-013) (382 ms)
+    √ CT-15 só a Secretaria inativa; aulas não homologadas do docente são liberadas (RN-010) (334 ms)
+    √ CT-16 dashboard prioriza Não Iniciado, Rascunho, Em Conflito; auditoria sem filtro funciona (RF-015, regressão DEF-04) (294 ms)
+    √ CT-17 professor altera disponibilidade dentro do prazo e consulta a agenda (RF-008, RF-010) (279 ms)
+    √ CT-17 fora do prazo exige solicitação; aprovação do coordenador aplica a mudança (RN-005) (563 ms)
+    √ CT-20 Gestão reabre oferta homologada com número de chamado; coordenador não pode (RF-023, RN-006) (330 ms)
+    √ CT-18 importação cria ofertas novas, rejeita linhas inválidas e não duplica ao reimportar (RF-001) (289 ms)
 
   console.log
     Seed concluído: 5 cursos, 18 ofertas, 9 docentes. Senha de todas as contas: svad123
@@ -132,16 +138,16 @@ PASS test/secretaria-gestao.int-spec.ts
 PASS test/acesso-docentes.int-spec.ts
   Acesso e docentes (integração)
     √ CT-01 login com credenciais válidas devolve token; senha errada devolve 401 (92 ms)
-    √ CT-01 rota protegida sem token devolve 401 (5 ms)
-    √ CT-02 RBAC: professor não acessa ofertas; coordenador não acessa curso de outro (92 ms)
-    √ CT-03 cadastro de CPF novo gera matrícula DOC-nnnnnn e vincula ao curso (RN-008/009) (54 ms)
+    √ CT-01 rota protegida sem token devolve 401 (4 ms)
+    √ CT-02 RBAC: professor não acessa ofertas; coordenador não acessa curso de outro (90 ms)
+    √ CT-03 cadastro de CPF novo gera matrícula DOC-nnnnnn e vincula ao curso (RN-008/009) (51 ms)
     √ CT-03 CPF inválido é recusado; CPF existente abre vínculo rápido sem duplicar — regressão DEF-01 (CPF mascarado no erro) (56 ms)
-    √ CT-03 Secretaria vê CPF completo (RNF-006) (45 ms)
+    √ CT-03 Secretaria vê CPF completo (RNF-006) (46 ms)
 
 --------------------------------|---------|----------|---------|---------|-------------------------
 File                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s       
 --------------------------------|---------|----------|---------|---------|-------------------------
-All files                       |   82.18 |     61.3 |   75.12 |   83.57 |                         
+All files                       |   82.69 |    61.52 |   75.89 |   84.19 |                         
  common                         |   82.14 |       40 |      80 |    82.6 |                         
   eventos.ts                    |     100 |      100 |     100 |     100 |                         
   saude.controller.ts           |   69.23 |        0 |      50 |   63.63 | 15-19                   
@@ -172,9 +178,9 @@ All files                       |   82.18 |     61.3 |   75.12 |   83.57 |
   auth.controller.ts            |   78.26 |      100 |      40 |   76.19 | 36-38,45,51             
   auth.dto.ts                   |     100 |      100 |     100 |     100 |                         
   auth.service.ts               |   62.79 |    63.15 |   42.85 |   67.56 | 25,39-58                
- modules/catalogo               |    71.2 |    63.33 |    64.7 |      73 |                         
-  ofertas.controller.ts         |    82.6 |      100 |   42.85 |   80.95 | 23,40,52,58             
-  ofertas.service.ts            |   61.64 |    54.54 |   57.89 |   64.06 | 36-40,45-57,142-171     
+ modules/catalogo               |    77.6 |    66.66 |   73.52 |      81 |                         
+  ofertas.controller.ts         |   86.95 |      100 |   57.14 |   85.71 | 23,40,52                
+  ofertas.service.ts            |   71.23 |    63.63 |   68.42 |      75 | 36-40,45-57,142-150     
   status-oferta.ts              |    86.2 |    68.42 |     100 |     100 | 13-20,32-33,36          
  modules/conflitos              |   91.33 |    73.07 |   84.61 |    91.3 |                         
   agrupamento.ts                |     100 |      100 |     100 |     100 |                         
@@ -213,7 +219,7 @@ All files                       |   82.18 |     61.3 |   75.12 |   83.57 |
   verificacao-concorrencia.ts   |   82.97 |    55.55 |      70 |   88.09 | 41-42,53,69-70          
 --------------------------------|---------|----------|---------|---------|-------------------------
 Test Suites: 3 passed, 3 total
-Tests:       23 passed, 23 total
+Tests:       24 passed, 24 total
 Snapshots:   0 total
-Time:        14.75 s
+Time:        16.678 s, estimated 17 s
 Ran all test suites.
