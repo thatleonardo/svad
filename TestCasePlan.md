@@ -54,7 +54,7 @@ No GitHub Actions, todos os níveis rodam a cada push e Pull Request. O job `doc
 | Requisito / regra | História | Casos de teste |
 |---|---|---|
 | RF-024, RNF-004, RNF-005 (autenticação, RBAC) | todas | CT-01, CT-02, CT-W03 |
-| RF-002, RF-007, RN-008, RN-009 (CPF, vínculo) | US-01 | CT-03, CT-04, CT-U01 |
+| RF-002, RF-007, RN-008, RN-009 (CPF, vínculo) | US-01 | CT-03, CT-04, CT-U01, CT-M10 |
 | RNF-006 (CPF mascarado / LGPD) | US-01 | CT-03, CT-U01 |
 | RF-003, RN-011 (alocação, autosave) | US-02, US-03 | CT-05, CT-M01 |
 | RN-002, RN-012 (choque entre cursos, notificação) | US-02 | CT-06, CT-07, CT-U03 |
@@ -63,11 +63,12 @@ No GitHub Actions, todos os níveis rodam a cada push e Pull Request. O job `doc
 | RN-001, RN-006, RN-014, RF-006 (estados, homologação) | US-09 | CT-05, CT-10, CT-U02 |
 | RN-004, PB-15 (concorrência) | US-02 | CT-11 |
 | RF-019 (sugestão da IA) | US-07 | CT-12, CT-U05, CT-M01 |
-| RN-007, RF-011, RF-012, RF-022 (log, exportação) | US-10 | CT-13 |
-| RN-013, RF-013 (devolução) | US-05 | CT-14 |
-| RN-010, RF-014 (inativação) | US-06 | CT-15 |
-| RF-015, RF-017, RF-018 (dashboard, auditoria) | US-11, US-13 | CT-16, CT-M05 |
-| RF-008, RF-009, RF-010, RF-021, RN-005 (professor) | US-04, US-08 | CT-17, CT-U04, CT-M04 |
+| RN-007, RF-011, RF-012, RF-022 (log, exportação) | US-10 | CT-13, CT-M07 |
+| RN-013, RF-013 (devolução) | US-05 | CT-14, CT-M07 |
+| RN-010, RF-014 (inativação) | US-06 | CT-15, CT-M08 |
+| RF-015, RF-017, RF-018 (dashboard, auditoria) | US-11, US-13 | CT-16, CT-M05, CT-M08 |
+| RF-023, RN-006 (reabertura por chamado) | US-09 | CT-20, CT-M06 |
+| RF-008, RF-009, RF-010, RF-021, RN-005 (professor) | US-04, US-08 | CT-17, CT-U04, CT-M04, CT-M09 |
 | RF-001 (importação) | US-12 | CT-18, CT-U06 |
 | RNF-001 (desempenho ≤ 1,5 s) | — | CT-19 |
 | RNF-002 (status com cor + ícone + texto) | — | CT-W01 |
@@ -97,7 +98,8 @@ Arquivos: `apps/api/test/acesso-docentes.int-spec.ts`, `alocacao.int-spec.ts`, `
 | CT-17a | Disponibilidade no prazo | Prazo aberto | Professora salva 2 horários contíguos de sábado e consulta a agenda | Janelas mescladas (08:00–11:30); agenda mostra a aula em conflito | Corpo da resposta | ✅ Passou |
 | CT-17b | Solicitação fora do prazo | Prazo encerrado | 1. Salvar disponibilidade. 2. Solicitar inclusão. 3. Coordenadora aprova | 1. `PRAZO_ENCERRADO`. 2. 201. 3. A janela passa a existir | Disponibilidade após aprovação | ✅ Passou |
 | CT-18 | Importação inicial | Seed | Importar CSV com 1 linha válida e 1 inválida; reimportar | 1 oferta nova (`NAO_INICIADO`, 2 aulas vazias), 1 linha rejeitada com motivo; reimportação não duplica | `ofertasCriadas` = 1 e depois 0 | ✅ Passou |
-| CT-19 | Desempenho (RNF-001) | Seed | 20 gravações seguidas de alocação com validação | p95 < 1.500 ms | **p95 medido: 23 ms** (máx. 28 ms) | ✅ Passou |
+| CT-20 | Reabertura por chamado | Seed (ESW102 homologada) | 1. Coordenadora tenta reabrir. 2. Gestão com chamado curto demais. 3. Gestão com chamado válido. 4. Reabrir de novo | 1. 403. 2. 400. 3. 201, oferta `RASCUNHO`, histórico HOMOLOGADO→RASCUNHO com o número do chamado. 4. 422 | Status e `historico_status.numero_chamado` | ✅ Passou |
+| CT-19 | Desempenho (RNF-001) | Seed | 20 gravações seguidas de alocação com validação | p95 < 1.500 ms | **p95 medido: 24 ms** (máx. 29 ms) | ✅ Passou |
 
 ## 5. Casos de teste unitários
 
@@ -111,12 +113,12 @@ Arquivos: `apps/api/test/acesso-docentes.int-spec.ts`, `alocacao.int-spec.ts`, `
 | CT-U06 | Leitor de planilhas | CSV com `;`, normalização de códigos, linhas inválidas com motivo, XLSX, colunas ausentes, formato não suportado | ✅ 4/4 |
 | CT-U07 | `Horario` (pacote compartilhado) | Sobreposição, aulas encostadas, dias diferentes, contido na janela, intervalo invertido | ✅ 5/5 |
 | CT-W01 | `StatusBadge` (front) | Os 4 status exibem texto + ícone com `aria-hidden` (RNF-002) | ✅ 4/4 |
-| CT-W02 | Formatação (front) | Minutos, duração dos horários usuais, descrição do horário, iniciais | ✅ 4/4 |
+| CT-W02 | Formatação (front) | Minutos, duração dos horários usuais, descrição do horário, iniciais, datas puras × instantes no fuso local (regressão DEF-12) | ✅ 5/5 |
 | CT-W03 | Tela de login (front) | Mensagem de credenciais inválidas exibida com `role="alert"` | ✅ 1/1 |
 
 ## 6. Testes manuais exploratórios (navegador)
 
-Executados em 28/11/2026 com a API e o front locais e os dados do seed. As capturas estão em `docs/testes/evidencias/telas/`.
+Executados em 28/11/2026 com a API e o front locais e os dados do seed. Cobrem todas as telas dos quatro perfis. As capturas estão em `docs/testes/evidencias/telas/`.
 
 | ID | Roteiro | Resultado | Evidência |
 |---|---|---|---|
@@ -125,6 +127,11 @@ Executados em 28/11/2026 com a API e o front locais e os dados do seed. As captu
 | CT-M03 | Confirma a unificação | Aula marcada "turmas unificadas", oferta pronta para homologar | `CT-M03-turmas-unificadas.jpg` |
 | CT-M04 | Professora abre a disponibilidade | Matriz com disponíveis, aulas já alocadas por curso e prazo | `CT-M04-disponibilidade-professor.jpg` |
 | CT-M05 | Gestão abre o dashboard | Indicadores, prazo e cursos priorizados com barra por status | `CT-M05-dashboard-gestao.jpg` |
+| CT-M06 | Gestão abre o curso pelo dashboard e reabre Banco de Dados I com o chamado CH-2027-0042 | Oferta volta a Rascunho; a auditoria mostra a transição com o chamado | `CT-M06-reabertura-gestao.jpg`, `DEF-10-antes-…jpg` |
+| CT-M07 | Secretaria consulta Sistemas de Informação e aponta divergência em Banco de Dados B | Aviso de acesso registrado; a oferta sai da lista; confirmação exibida | `DEF-11-depois-secretaria.jpg`, `CT-M07-apontamento-secretaria.jpg` |
+| CT-M08 | Secretaria inativa Bruno Alves; Gestão confere semestre, importação e as 3 abas da auditoria | Docente "Inativo desde" a data local; telas da Gestão sem erros | `DEF-12-antes-data-inativacao-utc.png` |
+| CT-M09 | Coordenadora abre as solicitações fora do prazo | Pedido do Bruno com horários a incluir e remover, Aprovar/Recusar | `CT-M09-solicitacoes.jpg` |
+| CT-M10 | Coordenadora busca CPF já cadastrado (Tiago, de CCO) e vincula a Eng. de Software | "Docente já cadastrado", CPF mascarado, vínculo concluído | `CT-M10-vinculo-rapido-cpf.jpg` |
 
 ## 7. Resultados da execução (28/11/2026)
 
@@ -132,14 +139,14 @@ Executados em 28/11/2026 com a API e o front locais e os dados do seed. As captu
 |---|---|---|---|
 | Unitários — pacote compartilhado | 5 | ✅ 5 passaram | `docs/testes/evidencias/00-shared.txt` |
 | Unitários — API | 32 | ✅ 32 passaram | `01-unitarios-api.txt` |
-| Integração — API + PostgreSQL | 23 | ✅ 23 passaram (5 execuções seguidas estáveis após DEF-07/DEF-08) | `02-integracao-api.txt` |
-| Componentes — web | 9 | ✅ 9 passaram | `03-web.txt` |
+| Integração — API + PostgreSQL | 24 | ✅ 24 passaram (estável em execuções repetidas após DEF-07/DEF-08) | `02-integracao-api.txt` |
+| Componentes — web | 10 | ✅ 10 passaram | `03-web.txt` |
 | Lint | — | ✅ 0 problemas | `04-lint.txt` |
 | Fumaça em contêineres (CI) | 5 verificações | ✅ `docker compose` com db, redis, api, worker e web saudáveis; saúde `{"status":"ok"}`, login, grade (7 ofertas), front e worker | Job `docker` do GitHub Actions |
-| **Total automatizado** | **69** | **✅ 69 passaram** | |
+| **Total automatizado** | **71** | **✅ 71 passaram** | |
 
-**Cobertura (integração, API):** 82% das instruções e 84% das linhas. **Regras de negócio puras (unitários):** 96–100% (`status-oferta.ts`, `janelas.ts`, `cpf.ts`, `agrupamento.ts`, `motor.ts`).
-**RNF-001:** p95 de 23 ms para a validação de conflito, contra o limite de 1.500 ms.
+**Cobertura (integração, API):** 83% das instruções e 84% das linhas. **Regras de negócio puras (unitários):** 96–100% (`status-oferta.ts`, `janelas.ts`, `cpf.ts`, `agrupamento.ts`, `motor.ts`).
+**RNF-001:** p95 de 24 ms para a validação de conflito, contra o limite de 1.500 ms.
 
 ## 8. Registro de defeitos
 
@@ -156,8 +163,11 @@ Todos os defeitos foram encontrados durante o desenvolvimento desta entrega e j�
 | DEF-07 | Baixa | Interface / teste | A ordem das aulas da oferta era instável (empate em `criadoEm`): "Aula 1/Aula 2" podia trocar entre recarregamentos, e o CT-09 falhava de forma intermitente | Execução repetida da suíte | Ordenação por `criadoEm` + `id` | `49e2b4e` | CT-09 |
 | DEF-08 | Média | Confiabilidade | Uma verificação assíncrona agendada continuava rodando depois do encerramento e segurava lock no banco: *deadlock* (40P01) com o reset entre suítes | Execução repetida da suíte | Timers cancelados e execuções aguardadas no `onModuleDestroy` | `18cdd20` | 5 execuções seguidas estáveis |
 | DEF-09 | Alta | Implantação | O build das imagens Docker falhava: o `postinstall` da raiz rodava antes de o código ser copiado, e a imagem da API não recebia o `tsconfig.base.json` (decorators) | Job `docker` do CI no GitHub (a máquina local não tem WSL 2) | Ordem de cópia corrigida; web instala sem scripts; `tsconfig.base.json` na imagem | PR #1 (`dfa757d`, `0740d56`) | Job `docker`: 5 contêineres saudáveis, saúde, login, grade e worker |
+| DEF-10 | Baixa | Interface | Na auditoria, o número do chamado aparecia duas vezes no motivo da reabertura | Teste manual CT-M06 | Exibe o chamado à parte só se não estiver no motivo | `60a1787` | CT-M06 |
+| DEF-11 | Baixa | Interface | Na Secretaria e nas Solicitações: aviso de acesso quebrado em colunas, matrícula/CPF e horários quebrando no hífen, botão "Apontar divergência" escondido pela rolagem | Testes manuais CT-M07 e CT-M09 | Aviso reestruturado, `whitespace-nowrap`, matrícula e CPF sob o nome do docente | `4c4fd0a`, `2aa1bfb` | CT-M07, CT-M09 |
+| DEF-12 | Média | Funcional | A data "inativo desde" usava UTC: depois das 21h mostrava o dia seguinte | Teste manual CT-M08 | Formatador separado para instantes (fuso local) e para datas puras (UTC) | `e5539bc` | CT-W02 |
 
-**Situação:** 9 defeitos encontrados, 9 corrigidos, 0 em aberto.
+**Situação:** 12 defeitos encontrados, 12 corrigidos, 0 em aberto.
 
 ## 9. Riscos e limitações desta rodada
 

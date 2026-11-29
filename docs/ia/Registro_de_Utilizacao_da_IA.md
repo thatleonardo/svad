@@ -23,7 +23,7 @@ Os princípios vêm do Plano de Utilização de IA (Macro Entrega 1):
 1. **A IA propõe, a equipe decide.** Escopo, arquitetura, publicação e autoria dos commits foram aprovados pelo usuário antes da execução.
 2. **Nada entra sem verificação.** Todo código gerado passou por compilação, lint, testes automatizados, inspeção no navegador (telas) e pelo teste de fumaça dos contêineres no CI.
 3. **Nenhum dado pessoal real.** O cenário de demonstração e os testes usam apenas dados fictícios (CPFs gerados pelo algoritmo de dígitos verificadores).
-4. **Transparência.** Os defeitos encontrados no código gerado foram registrados e corrigidos em commits identificados (DEF-01 a DEF-09).
+4. **Transparência.** Os defeitos encontrados no código gerado foram registrados e corrigidos em commits identificados (DEF-01 a DEF-12).
 
 ## 2. Como a IA foi orientada
 
@@ -84,9 +84,9 @@ O código gerado pela IA foi validado em cinco camadas. Os números são da exec
 |---|---|---|
 | Tipos | `tsc --noEmit` na API e na web | Sem erros |
 | Lint | ESLint + typescript-eslint | 0 problemas (5 corrigidos durante a entrega) |
-| Testes unitários | Jest / Vitest | 46 testes (shared, API, web) |
-| Testes de integração | Jest + Supertest + PostgreSQL real | 23 casos (CT-01 a CT-19), estáveis em 5 execuções seguidas |
-| Inspeção no navegador | Agente operando o navegador embutido com as contas de demonstração | Fluxos de coordenador, professor e Gestão conferidos; DEF-05 encontrado |
+| Testes unitários | Jest / Vitest | 47 testes (shared, API, web) |
+| Testes de integração | Jest + Supertest + PostgreSQL real | 24 casos (CT-01 a CT-20), estáveis em execuções repetidas |
+| Inspeção no navegador | Agente operando o navegador embutido com as contas de demonstração | Todas as telas dos 4 perfis conferidas; DEF-05, DEF-10, DEF-11 e DEF-12 encontrados |
 | Contêineres | Job `docker` do CI: `docker compose up` completo + teste de fumaça | 5 serviços saudáveis após corrigir o DEF-09 |
 
 ### 4.1 Erros, inconsistências e vulnerabilidades encontrados no código gerado
@@ -102,6 +102,9 @@ O código gerado pela IA foi validado em cinco camadas. Os números são da exec
 | **DEF-07** (interface/teste) | Ordenação das aulas instável (empate de `criadoEm`) | Falha intermitente ao repetir a suíte | Desempate por `id` |
 | **DEF-08** (confiabilidade) | Verificação assíncrona sobrevivia ao encerramento e causava *deadlock* | Erro 40P01 ao repetir a suíte | Timers cancelados e execuções aguardadas ao encerrar |
 | **DEF-09** (implantação) | Dockerfiles gerados sem considerar que o `postinstall` da raiz roda no `npm ci` e que o `tsconfig` da API estende o da raiz | Job `docker` do CI (não havia Docker local) | Ordem de cópia corrigida e `tsconfig.base.json` incluído (PR #1) |
+| **DEF-10** (interface) | Número do chamado repetido no motivo exibido na auditoria | Teste manual no navegador | Exibição condicional |
+| **DEF-11** (interface) | Aviso quebrado em colunas, códigos e horários quebrando no hífen, botão escondido pela rolagem | Teste manual no navegador | Layout ajustado e tabela compactada |
+| **DEF-12** (funcional) | Data de inativação exibida em UTC (dia seguinte depois das 21h) | Teste manual no navegador | Formatador de instantes no fuso local + teste de regressão |
 
 **Lição:** a maioria dos defeitos (DEF-02, DEF-06, DEF-07, DEF-08, DEF-09) só apareceu ao **executar o sistema, repetir os testes ou rodar o ambiente real de contêineres**. Revisar o código por leitura não teria encontrado esses defeitos. Isso confirma a regra 2 do Plano de IA.
 
@@ -138,6 +141,7 @@ O defeito também existia em produção: um `docker compose stop` ficaria espera
 | Assinante Redis separado do gateway WebSocket | Responsabilidade única: o gateway só entrega mensagens |
 | Seed transformado em função `popular()` reutilizável, com prazos relativos à data atual | Reuso nos testes de integração; demonstração funciona em qualquer data |
 | Retirada da checagem de versão sem efeito no autosave | Código morto gerado pela IA |
+| Formatadores de data separados (datas puras × instantes) | DEF-12: a IA usou o mesmo formatador para os dois tipos de dado |
 | `Horario` (objeto de valor) com `deMinutos`, `duracao`, `inicio`, `fim` | Uma única fonte da regra de sobreposição para engine, disponibilidade e IA |
 
 ## 7. Integração de componentes de ferramentas diferentes

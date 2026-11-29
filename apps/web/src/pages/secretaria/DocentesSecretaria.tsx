@@ -5,7 +5,7 @@ import { IconeModal, Modal } from '../../components/Modal';
 import { useToast } from '../../components/Toast';
 import { Aviso, Botao, CabecalhoPagina, Cartao, Carregando, Entrada, Tabela, td, th, Vazio } from '../../components/ui';
 import { api, ErroApi } from '../../lib/api';
-import { dataBr } from '../../lib/formato';
+import { dataLocal } from '../../lib/formato';
 import type { Docente } from '../../lib/tipos';
 
 /** RF-014 / RN-010: inativação de docentes desligados (artefato 04, seção 5.14). */
@@ -65,8 +65,8 @@ export default function DocentesSecretaria() {
                     <p className="font-semibold">{d.nome}</p>
                     <p className="text-xs text-slate-500">{d.email}</p>
                   </td>
-                  <td className={td}>{d.codigo}</td>
-                  <td className={td}>{d.cpf}</td>
+                  <td className={`${td} whitespace-nowrap`}>{d.codigo}</td>
+                  <td className={`${td} whitespace-nowrap`}>{d.cpf}</td>
                   <td className={td}>{d.cursos.map((c) => c.codigo).join(', ')}</td>
                   <td className={td}>
                     {d.status === 'ATIVO' ? (
@@ -81,7 +81,7 @@ export default function DocentesSecretaria() {
                         Inativar
                       </Botao>
                     ) : (
-                      <span className="text-xs text-slate-500">desde {dataBr(d.inativadoEm)}</span>
+                      <span className="text-xs text-slate-500">desde {dataLocal(d.inativadoEm)}</span>
                     )}
                   </td>
                 </tr>
