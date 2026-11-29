@@ -17,7 +17,13 @@ interface Solicitacao {
   docente: { nome: string; codigo: string };
 }
 
-const fmt = (l?: Janela[]) => (l ?? []).map((j) => `${DIAS_CURTOS[j.diaSemana]} ${j.inicio}–${j.fim}`).join(', ');
+/** Um horário por linha, sem quebrar no meio ("19:00–20:40"). */
+const fmt = (l: Janela[] | undefined, sinal: string) =>
+  (l ?? []).map((j, i) => (
+    <span key={i} className="block whitespace-nowrap">
+      {sinal} {DIAS_CURTOS[j.diaSemana]} {j.inicio}–{j.fim}
+    </span>
+  ));
 
 /** RF-021 / RN-005: solicitações de alteração de disponibilidade fora do prazo. */
 export default function Solicitacoes() {
@@ -71,11 +77,11 @@ export default function Solicitacoes() {
                 <tr key={s.id}>
                   <td className={td}>
                     <p className="font-semibold">{s.docente.nome}</p>
-                    <p className="text-xs text-slate-500">{s.docente.codigo}</p>
+                    <p className="whitespace-nowrap text-xs text-slate-500">{s.docente.codigo}</p>
                   </td>
                   <td className={td}>
-                    {s.alteracao.incluir?.length ? <p className="text-emerald-700">+ {fmt(s.alteracao.incluir)}</p> : null}
-                    {s.alteracao.remover?.length ? <p className="text-red-600">− {fmt(s.alteracao.remover)}</p> : null}
+                    {s.alteracao.incluir?.length ? <div className="text-emerald-700">{fmt(s.alteracao.incluir, '+')}</div> : null}
+                    {s.alteracao.remover?.length ? <div className="text-red-600">{fmt(s.alteracao.remover, '−')}</div> : null}
                   </td>
                   <td className={`${td} max-w-xs text-slate-600`}>{s.justificativa}</td>
                   <td className={`${td} whitespace-nowrap text-slate-500`}>{dataHoraBr(s.criadaEm)}</td>
