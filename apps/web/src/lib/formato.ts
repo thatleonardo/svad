@@ -16,8 +16,12 @@ export const minutos = (hhmm: string) => {
   return h * 60 + m;
 };
 
+/** Datas puras (colunas DATE: prazos do semestre) — exibidas sem conversão de fuso. */
 export const dataBr = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '—';
+
+/** Instantes (colunas TIMESTAMPTZ) — exibidos no fuso do usuário. */
+export const dataLocal = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
 
 export const dataHoraBr = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
