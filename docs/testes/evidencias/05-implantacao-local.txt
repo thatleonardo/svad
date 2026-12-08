@@ -1,0 +1,19 @@
+
+Teste de fumaça em http://localhost:10000
+
+✅ CT-I01 API e banco respondem (31 ms) — versão 0.4.0
+✅ CT-I02 front-end publicado (index e rota do React) (5 ms)
+✅ CT-I03 documentação Swagger (1 ms)
+✅ CT-I04 login e cookie de renovação seguro (41 ms) — HttpOnly, Secure, SameSite=Strict
+✅ CT-I05 renovação de sessão pelo cookie (2 ms)
+✅ CT-I06 grade do curso da coordenadora (7 ms) — ESW: 7 ofertas
+✅ CT-I07 notificações em tempo real (WebSocket) (521 ms) — conectado e autenticado
+
+Teste de carga: 200 usuários simultâneos × 5 rodadas com escrita
+
+Requisições: 4500 em 4.4 s (1012 req/s), erros: 0
+  leitura  n=4000  p50=138 ms  p95=351 ms  máx=544 ms
+  escrita  n=500  p50=260 ms  p95=582 ms  máx=926 ms
+✅ RNF-011/RNF-001: 200 usuários simultâneos com p95 444 ms (limite 1.500 ms)
+
+Todas as verificações passaram.

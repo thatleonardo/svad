@@ -14,7 +14,7 @@ export class SaudeController {
   async verificar() {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
-      return { status: 'ok', banco: 'ok', versao: process.env.npm_package_version ?? '0.3.0' };
+      return { status: 'ok', banco: 'ok', versao: process.env.npm_package_version ?? '0.4.0' };
     } catch {
       throw new ServiceUnavailableException('Banco de dados indisponível.');
     }
