@@ -89,7 +89,8 @@ Cada push na `main` gera uma nova implantação (`autoDeploy`). Para usar sem o 
 
 ```bash
 node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
-node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # + 200 usuários simultâneos
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # + 200 usuários simultâneos (pausa de 1–3 s)
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
 ```
 
 ## Configuração
@@ -115,7 +116,7 @@ npm run test:int      # integração da API (precisa de PostgreSQL; use DATABASE
 node tools/verificar-implantacao.mjs <url> [--carga 200]   # fumaça e carga de um ambiente em execução
 ```
 
-O plano, os casos de teste, os resultados e os defeitos encontrados estão em [`TestCasePlan.md`](TestCasePlan.md). As saídas das execuções estão em [`docs/testes/evidencias`](docs/testes/evidencias). O GitHub Actions roda tudo a cada push, inclusive um teste de fumaça com o `docker compose` completo e, no job `implantacao`, a imagem do Render com fumaça e carga de 200 usuários.
+O plano, os casos de teste, os resultados e os defeitos encontrados estão em [`TestCasePlan.md`](TestCasePlan.md). As saídas das execuções estão em [`docs/testes/evidencias`](docs/testes/evidencias). O GitHub Actions roda tudo a cada push, inclusive um teste de fumaça com o `docker compose` completo e, no job `implantacao`, a imagem do Render com fumaça, carga de 200 usuários e estresse.
 
 ## Arquitetura (resumo)
 

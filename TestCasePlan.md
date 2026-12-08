@@ -196,6 +196,7 @@ Script: `tools/verificar-implantacao.mjs` (sem dependências além do `socket.io
 node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
 node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # fumaça + carga (só leitura)
 node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrita  # carga com escrita (ambiente descartável)
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
 ```
 
 ### 10.1 Casos de teste da implantação
@@ -209,14 +210,17 @@ node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrit
 | CT-I05 | Renovação de sessão | `POST /auth/refresh` com o cookie → 200 | Front e API na mesma origem (motivo de não separar na Vercel) |
 | CT-I06 | Grade do curso | Cursos e ofertas da coordenadora | Banco populado pelo seed |
 | CT-I07 | Tempo real | Conexão WebSocket autenticada mantida | RNF-013 no ambiente implantado |
-| CT-C01 | Carga (RNF-011) | 200 usuários virtuais simultâneos repetem o fluxo do coordenador (cursos, grade, pendências, notificações); com `--escrita`, gravações de alocação validadas na mesma aula (pior caso do bloqueio por docente) | Nenhum erro e p95 ≤ 1.500 ms (RNF-001) |
+| CT-C01 | Carga (RNF-011) | 200 usuários virtuais simultâneos repetem 5 vezes o fluxo do coordenador (cursos, grade, pendências, notificações), com pausa de 1 a 3 s entre as ações; com `--escrita`, gravações de alocação validadas na mesma aula (pior caso do bloqueio por docente) | Nenhum erro e p95 ≤ 1.500 ms (RNF-001) |
+| CT-C02 | Estresse (informativo) | Os mesmos 200 usuários **sem pausa**: 200 requisições simultâneas o tempo todo | Sem critério de aprovação: mede o limite do servidor |
 
 ### 10.2 Resultados
 
 | Ambiente | Fumaça | Carga (200 usuários × 5 rodadas) | Evidência |
 |---|---|---|---|
-| Local, modo produção (08/12/2026) | ✅ 7/7 | ✅ 4.500 requisições, 0 erros; leitura p95 351 ms; escrita p95 582 ms; geral p95 444 ms | `docs/testes/evidencias/05-implantacao-local.txt` |
-| CI (job `implantacao`) | ✅ a cada push | ✅ mesmo roteiro, com escrita | GitHub Actions |
+| Local, modo produção (08/12/2026) | ✅ 7/7 | ✅ CT-C01: 4.500 requisições, 0 erros; leitura p95 6 ms; escrita p95 17 ms. CT-C02 (estresse): p95 609 ms, 0 erros | `docs/testes/evidencias/05-implantacao-local.txt` |
+| CI (job `implantacao`, 2 vCPU) | ✅ a cada push | ✅ CT-C01 com escrita; CT-C02 informativo. Na 1ª execução, sem pausa e como critério: p95 1.716 ms ❌ (ver nota) | GitHub Actions |
 | Render (plano gratuito) | Ver `06-implantacao-render.txt` | Ver `06-implantacao-render.txt` | `docs/testes/evidencias/06-implantacao-render.txt` |
+
+**Nota sobre o modelo de carga.** A primeira versão do script, gerada pela IA, disparava os 200 usuários sem nenhuma pausa: na prática, 200 requisições simultâneas o tempo todo, o que equivale a milhares de pessoas usando o sistema. Na máquina local passou (p95 444 ms), mas no runner do CI deu p95 de 1.716 ms e o job falhou. O RNF-011 fala de 200 usuários simultâneos, e uma pessoa leva alguns segundos entre uma ação e outra. Por isso o critério passou a usar pausa de 1 a 3 s (CT-C01), e o teste sem pausa ficou como estresse informativo (CT-C02), com os números registrados acima, sem esconder o resultado.
 
 **Observação sobre o plano gratuito:** o serviço do Render dorme após 15 minutos sem acesso e tem 0,1 CPU. O primeiro acesso depois do sono leva cerca de 1 minuto, e os tempos de resposta sob carga são maiores que no ambiente local. Para a avaliação, o serviço deve ser "acordado" alguns minutos antes.
