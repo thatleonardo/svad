@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVAD — Apresentação Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Apresentação da Macro Entrega 4. Navegação: ← → (ou clique), F para tela cheia.
+     PDF: imprimir (Ctrl+P) em paisagem, sem margens — cada slide vira uma página. */
+  :root {
+    --navy: #14365a; --navy-2: #1d4f80; --blue: #2f6fae; --blue-soft: #e8eff7;
+    --ink: #1b2430; --muted: #5d6673; --line: #d9dfe6; --bg: #f6f8fa;
+    --gray: #7d8794; --yellow: #b98500; --yellow-soft: #fdf5dc; --orange: #d4661a; --orange-soft: #fdeee3;
+    --green: #1f7a4a; --green-soft: #e3f3ea; --purple: #5b3fc4; --purple-soft: #efebfb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0e2238; font-family: Inter, Arial, sans-serif; color: var(--ink); }
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: 1280px; height: 720px; background: #fff; overflow: hidden;
+    display: none; flex-direction: column; padding: 56px 72px 48px; transform-origin: center center;
+  }
+  .slide.ativo { display: flex; }
+  .slide h2 { font-size: 40px; line-height: 1.15; margin: 0 0 8px; color: var(--navy); letter-spacing: -0.02em; }
+  .slide .sub { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+  .rodape { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between;
+            font-size: 13px; color: var(--gray); }
+  .faixa { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--navy); }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; background: #fff; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
+  .card p, .card li { font-size: 17px; line-height: 1.45; color: var(--ink); margin: 0; }
+  .card ul { margin: 0; padding-left: 20px; } .card li + li { margin-top: 6px; }
+  .num { font-size: 52px; font-weight: 800; color: var(--navy); line-height: 1; letter-spacing: -0.03em; }
+  .num small { font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .rot { font-size: 16px; color: var(--muted); margin-top: 8px; }
+  .lista { font-size: 21px; line-height: 1.5; margin: 0; padding-left: 26px; }
+  .lista li + li { margin-top: 10px; }
+  .shot { border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 54, 90, .12); width: 100%; display: block; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid; }
+  .t-cinza { color: #4b5563; background: #f1f3f5; border-color: #d5dae0; }
+  .t-amar { color: var(--yellow); background: var(--yellow-soft); border-color: #f0d98c; }
+  .t-lar { color: var(--orange); background: var(--orange-soft); border-color: #f4c3a0; }
+  .t-verde { color: var(--green); background: var(--green-soft); border-color: #a8dcbf; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--line); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-family: Consolas, monospace; font-size: .9em; background: var(--bg); padding: 1px 6px; border-radius: 5px; }
+  .destaque { background: var(--blue-soft); border-radius: 14px; padding: 18px 22px; font-size: 19px; line-height: 1.45; }
+
+  /* capa e encerramento */
+  .capa { background: var(--navy); color: #fff; justify-content: center; }
+  .capa .logo { width: 72px; height: 72px; border-radius: 16px; background: #fff; color: var(--navy); display: grid; place-items: center;
+                font-weight: 800; font-size: 28px; margin-bottom: 36px; }
+  .capa h1 { font-size: 64px; margin: 0; letter-spacing: -0.03em; }
+  .capa .tit2 { font-size: 26px; color: #c9d8ea; margin: 12px 0 44px; max-width: 900px; line-height: 1.35; }
+  .capa .linha { width: 90px; height: 5px; background: #6fa3d8; border-radius: 3px; margin-bottom: 32px; }
+  .capa .info { font-size: 19px; color: #dbe6f2; line-height: 1.6; }
+  .capa .info b { color: #fff; }
+  .capa .canto { position: absolute; right: 72px; bottom: 48px; text-align: right; font-size: 16px; color: #9fb7d1; }
+
+  /* arquitetura */
+  .arq { display: grid; grid-template-columns: 1fr 70px 1.3fr 70px 1fr; align-items: center; margin-top: 8px; }
+  .caixa { border: 2px solid var(--navy-2); border-radius: 14px; padding: 18px; text-align: center; background: #fff; }
+  .caixa b { display: block; font-size: 20px; color: var(--navy); margin-bottom: 6px; }
+  .caixa span { font-size: 15px; color: var(--muted); line-height: 1.4; display: block; }
+  .seta { text-align: center; font-size: 30px; color: var(--blue); }
+  .seta small { display: block; font-size: 12px; color: var(--muted); }
+  .modulos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+  .modulos i { font-style: normal; font-size: 12.5px; padding: 3px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--navy); }
+
+  /* fluxo */
+  .passos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .passo { border-radius: 14px; padding: 18px; background: var(--bg); border: 1px solid var(--line); }
+  .passo .n { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 10px; }
+  .passo p { margin: 0; font-size: 16.5px; line-height: 1.45; }
+
+  .controles { position: fixed; right: 18px; bottom: 14px; font: 13px Inter, Arial, sans-serif; color: #9fb7d1; user-select: none; }
+  .progresso { position: fixed; left: 0; bottom: 0; height: 4px; background: #6fa3d8; transition: width .2s; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; height: auto; }
+    .deck { position: static; display: block; }
+    .slide { display: flex !important; position: relative; transform: none !important; page-break-after: always; break-after: page; }
+    .controles, .progresso { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide capa">
+  <div class="logo">SV</div>
+  <div class="kicker" style="color:#9fc3ea">Macro Entrega 4 · Apresentação Final</div>
+  <h1>SVAD</h1>
+  <div class="tit2">Sistema de Validação e Alocação Docente sem Conflitos</div>
+  <div class="linha"></div>
+  <div class="info"><b>Bruna Suassuna Oliveira</b> · 2515050010<br><b>Leonardo de Aguiar Silva Ramalho</b> · 2515050011</div>
+  <div class="canto">UNIFACISA · Campina Grande, 2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">O problema</div>
+  <h2>Choques de horário descobertos tarde demais</h2>
+  <p class="sub">Cada coordenação monta a grade numa planilha isolada e envia à Secretaria.</p>
+  <div class="grid g2" style="gap:28px">
+    <div>
+      <ol class="lista">
+        <li>O mesmo professor é alocado em <b>dois cursos no mesmo horário</b>.</li>
+        <li>O choque só aparece quando a Secretaria <b>digita</b> as planilhas no sistema oficial.</li>
+        <li>A planilha volta, as coordenações renegociam e o ciclo recomeça.</li>
+      </ol>
+    </div>
+    <div class="grid" style="gap:14px">
+      <div class="card"><h3>Retrabalho</h3><p>Redigitação e devolução de arquivos pela Secretaria.</p></div>
+      <div class="card"><h3>Atraso e desgaste</h3><p>Grades consolidadas tarde; renegociação entre coordenações.</p></div>
+      <div class="card"><h3>Falta de visibilidade</h3><p>Professor não sabe onde a disponibilidade foi usada; cadastros duplicados.</p></div>
+    </div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">A solução</div>
+  <h2>Validar cada alocação no momento em que ela é feita</h2>
+  <p class="sub">Uma plataforma web única para os quatro perfis envolvidos na grade.</p>
+  <div class="grid g4">
+    <div class="card"><h3>Coordenação</h3><p>Monta a grade com salvamento automático, resolve conflitos com sugestões da IA e homologa.</p></div>
+    <div class="card"><h3>Professor(a)</h3><p>Declara a disponibilidade e acompanha a agenda em todos os cursos.</p></div>
+    <div class="card"><h3>Secretaria</h3><p>Recebe só ofertas homologadas, exporta e aponta divergências.</p></div>
+    <div class="card"><h3>Gestão</h3><p>Define prazos, acompanha o andamento, reabre por chamado e audita.</p></div>
+  </div>
+  <div style="margin-top:28px; display:flex; gap:14px; align-items:center; font-size:19px">
+    Ciclo de vida da oferta:
+    <span class="tag t-cinza">○ Não Iniciado</span>→<span class="tag t-amar">✎ Rascunho</span>→<span class="tag t-lar">⚠ Em Conflito</span>→<span class="tag t-verde">✓ Homologado</span>
+  </div>
+  <div class="destaque" style="margin-top:24px">A Secretaria passa a receber <b>apenas grades já validadas</b>: o choque é resolvido na origem, entre as coordenações, antes de chegar ao sistema oficial.</div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Macro Entrega 1 · Requisitos</div>
+  <h2>Do problema ao backlog</h2>
+  <p class="sub">Requisitos rastreáveis por código em todos os artefatos, do documento ao commit.</p>
+  <div class="grid g4" style="margin-bottom:28px">
+    <div class="card"><div class="num">25</div><div class="rot">requisitos funcionais (RF)</div></div>
+    <div class="card"><div class="num">15</div><div class="rot">regras de negócio (RN)</div></div>
+    <div class="card"><div class="num">13</div><div class="rot">requisitos não funcionais (RNF)</div></div>
+    <div class="card"><div class="num">13</div><div class="rot">histórias com critérios BDD</div></div>
+  </div>
+  <table>
+    <tr><th>Regra central</th><th>Comportamento</th></tr>
+    <tr><td>Choque com oferta <b>homologada</b> (RN-006)</td><td>Alocação recusada; mudança só por reabertura com chamado</td></tr>
+    <tr><td>Choque com oferta não homologada de outro curso (RN-002)</td><td>Grava e abre conflito, notificando coordenações e docente</td></tr>
+    <tr><td>Mesma disciplina, mesmo horário, mesmo curso (RN-003)</td><td>Pergunta se as turmas serão unificadas</td></tr>
+  </table>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Macro Entrega 2 · Arquitetura</div>
+  <h2>Monólito modular em TypeScript</h2>
+  <p class="sub">Uma base de código, módulos de domínio independentes, consistência forte no banco.</p>
+  <div class="arq">
+    <div class="caixa"><b>Front-end</b><span>React 18 · Vite<br>Tailwind · TanStack Query<br>18 telas, 4 perfis</span></div>
+    <div class="seta">⇄<small>REST + WebSocket</small></div>
+    <div class="caixa"><b>API NestJS 10</b><span>Prisma · JWT + Argon2 · Socket.IO</span>
+      <div class="modulos"><i>alocação</i><i>conflitos</i><i>sugestão IA</i><i>catálogo</i><i>docentes</i><i>disponibilidade</i><i>secretaria</i><i>auditoria</i><i>semestres</i><i>importação</i><i>notificações</i><i>auth</i></div>
+    </div>
+    <div class="seta">⇄<small>transações</small></div>
+    <div class="caixa"><b>PostgreSQL 16</b><span>Bloqueio por linha<br>Triggers de auditoria<br>(somente-inclusão)</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card"><h3>Por que monólito?</h3><p>Equipe de 2 pessoas; a validação exige transação única. Microsserviços foram rejeitados.</p></div>
+    <div class="card"><h3>Tempo real</h3><p>Notificações via WebSocket; fila BullMQ + worker quando há Redis.</p></div>
+    <div class="card"><h3>Qualidade</h3><p>Lint, testes e contêineres no GitHub Actions a cada push.</p></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Fluxo crítico</div>
+  <h2>Como uma alocação é validada</h2>
+  <p class="sub">Cada gravação abre uma transação e serializa as alterações do mesmo docente.</p>
+  <div class="passos">
+    <div class="passo"><div class="n">1</div><p>Coordenadora escolhe docente, dia e horário. <b>Salvamento automático</b>, sem botão.</p></div>
+    <div class="passo"><div class="n">2</div><p>A API <b>bloqueia o docente</b> (<code>SELECT … FOR UPDATE</code>): duas gravações simultâneas não passam juntas.</p></div>
+    <div class="passo"><div class="n">3</div><p>Procura sobreposição com as outras aulas do docente e decide: <b>recusar</b>, <b>unificar</b> ou <b>registrar conflito</b>.</p></div>
+    <div class="passo"><div class="n">4</div><p>Uma verificação assíncrona reconfere 2 s depois; envolvidos recebem <b>notificação em tempo real</b>.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><h3>Comprovado nos testes</h3><p>CT-11: duas coordenações gravam em paralelo o mesmo docente e horário → exatamente <b>1 conflito</b> com as 2 aulas.</p></div>
+    <div class="card"><h3>Desempenho (RNF-001)</h3><p>Limite de 1,5 s. Medido: <b>p95 de 24 ms</b> isolado, <b>17 ms</b> com 200 usuários simultâneos e <b>672 ms</b> sob estresse.</p></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Funcionalidades · Coordenação</div>
+  <h2>Grade do curso e alocação</h2>
+  <div class="grid" style="grid-template-columns: 1.6fr 1fr; gap:26px; margin-top:14px; align-items:start">
+    <img class="shot" src="../telas/02-coord-grade.png" alt="Grade do curso">
+    <div class="grid" style="gap:14px">
+      <div class="card"><h3>Visão do curso</h3><p>Totais por status, ação em cada oferta e <b>Homologar prontas</b> em lote.</p></div>
+      <div class="card"><h3>Alocação direto na grade</h3><p>Docente, dia e horário com <b>salvamento automático</b> e a disponibilidade do docente ao lado.</p></div>
+      <div class="card"><h3>Central de pendências</h3><p>Conflitos, aulas incompletas e solicitações com atalho para a ação.</p></div>
+    </div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">IA no produto</div>
+  <h2>Sugestões de horário para resolver conflitos</h2>
+  <div class="grid" style="grid-template-columns: 1.45fr 1fr; gap:28px; margin-top:12px; align-items:start">
+    <img class="shot" src="../telas/06-coord-conflito-ia.png" alt="Conflito com sugestões da IA">
+    <div class="grid" style="gap:14px">
+      <div class="card"><h3>Determinística + ranqueamento</h3><p>Gera horários viáveis e ordena por pontuação. <b>Nunca</b> sugere um horário que crie novo choque.</p></div>
+      <div class="card"><h3>Explicável</h3><p>Cada sugestão mostra o motivo (mesmo dia, docente disponível, turma livre).</p></div>
+      <div class="card"><h3>Sem LLM, sem dados pessoais</h3><p>Um LLM poderia "alucinar" horários e exigiria enviar dados a terceiros (ADR-06).</p></div>
+      <div class="card" style="background:var(--purple-soft); border-color:#d6ccf5"><p><b>A IA recomenda; a coordenação decide</b> com 1 clique em "Aplicar".</p></div>
+    </div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Funcionalidades · Professor e Secretaria</div>
+  <h2>Disponibilidade, agenda e ofertas homologadas</h2>
+  <div class="grid g2" style="gap:26px; margin-top:14px">
+    <div><img class="shot" src="../telas/09-prof-disponibilidade.png" alt="Disponibilidade">
+      <div class="card" style="margin-top:16px"><p><b>Professor:</b> marca os horários disponíveis até o prazo; depois, envia uma solicitação que a coordenação aprova. A agenda mostra as aulas em todos os cursos.</p></div></div>
+    <div><img class="shot" src="../telas/11-sec-homologadas.png" alt="Secretaria">
+      <div class="card" style="margin-top:16px"><p><b>Secretaria:</b> vê só ofertas homologadas, exporta CSV/XLSX e aponta divergências. Cada acesso é registrado; CPF completo só neste perfil (LGPD).</p></div></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 9b -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Funcionalidades · Gestão Acadêmica</div>
+  <h2>Andamento do semestre e auditoria</h2>
+  <div class="grid g2" style="gap:26px; margin-top:14px">
+    <div><img class="shot" src="../telas/13-gest-dashboard.png" alt="Dashboard" style="height:313px; object-fit:cover; object-position:top">
+      <div class="card" style="margin-top:16px"><p><b>Dashboard:</b> percentual homologado, conflitos e devoluções; cursos mais atrasados primeiro. Reabertura de oferta homologada só com número de chamado.</p></div></div>
+    <div><img class="shot" src="../telas/16-gest-auditoria.png" alt="Auditoria" style="height:313px; object-fit:cover; object-position:top">
+      <div class="card" style="margin-top:16px"><p><b>Auditoria:</b> transições de status, acessos da Secretaria e alterações cadastrais. Registros <b>somente-inclusão</b>, protegidos por <i>trigger</i> no banco.</p></div></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Macro Entrega 3 · Qualidade</div>
+  <h2>Testes e defeitos</h2>
+  <p class="sub">Cada critério BDD virou ao menos um caso de teste; cada defeito tem teste de regressão.</p>
+  <div class="grid g4" style="margin-bottom:26px">
+    <div class="card"><div class="num">71</div><div class="rot">testes automatizados (unitários, integração com PostgreSQL real, componentes)</div></div>
+    <div class="card"><div class="num">83<small>%</small></div><div class="rot">cobertura de instruções da API; 96–100% nas regras de negócio</div></div>
+    <div class="card"><div class="num">13</div><div class="rot">defeitos encontrados e corrigidos; 0 em aberto</div></div>
+    <div class="card"><div class="num">200</div><div class="rot">usuários simultâneos sem erros (RNF-011)</div></div>
+  </div>
+  <table>
+    <tr><th>Nível</th><th>Ferramenta</th><th>Onde roda</th></tr>
+    <tr><td>Unitário e componentes</td><td>Jest · Vitest + Testing Library</td><td>Local e CI</td></tr>
+    <tr><td>Integração (HTTP → regras → banco)</td><td>Jest + Supertest + PostgreSQL 16</td><td>Local e CI</td></tr>
+    <tr><td>Contêineres e implantação: fumaça + carga</td><td><code>docker compose</code> · <code>verificar-implantacao.mjs</code></td><td>CI e ambiente implantado</td></tr>
+    <tr><td>Manual exploratório</td><td>Navegador, todas as telas dos 4 perfis</td><td>Local</td></tr>
+  </table>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Macro Entrega 4 · Implantação</div>
+  <h2>No ar no Render, em serviço único</h2>
+  <p class="sub">A própria API entrega o front: mesma origem para o cookie de sessão e o WebSocket.</p>
+  <div class="arq" style="grid-template-columns: 1fr 70px 1.4fr 70px 1fr">
+    <div class="caixa"><b>GitHub · main</b><span>push → deploy automático<br>(Blueprint <code>render.yaml</code>)</span></div>
+    <div class="seta">→</div>
+    <div class="caixa"><b>Serviço web (Docker)</b><span>API NestJS + build do React<br>migrações e seed na subida<br>HTTPS</span></div>
+    <div class="seta">⇄</div>
+    <div class="caixa"><b>PostgreSQL 16</b><span>gerenciado pelo Render</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card"><h3>Por que não a Vercel?</h3><p>Funções <i>serverless</i> não mantêm WebSocket nem fila; front e API em domínios diferentes quebrariam o cookie <code>SameSite=Strict</code>.</p></div>
+    <div class="card"><h3>Validado antes de publicar</h3><p>Job <code>implantacao</code> no CI constrói a mesma imagem e roda fumaça e carga a cada push.</p></div>
+    <div class="card"><h3>Limites do plano gratuito</h3><p>Dorme após 15 min (1º acesso ~1 min). Banco gratuito expira em 30 dias.</p></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Uso de IA no desenvolvimento</div>
+  <h2>A IA propõe, a equipe decide</h2>
+  <div class="grid g2" style="gap:26px; margin-top:8px">
+    <div class="card">
+      <h3>Contribuições (Claude Code)</h3>
+      <ul>
+        <li>Coerência entre requisitos, arquitetura, código, testes e commits</li>
+        <li>MVP completo com testes e CI em uma etapa</li>
+        <li>Investigação de defeitos difíceis (bisseção, instrumentação)</li>
+        <li>Testes manuais no navegador e capturas por script</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limitações e erros encontrados</h3>
+      <ul>
+        <li>13 defeitos no código gerado, a maioria só visível <b>executando</b></li>
+        <li>Hipóteses erradas antes da causa real (DEF-06)</li>
+        <li>Saídas "verdes" com conteúdo errado (capturas com outro perfil)</li>
+        <li>Tendência a fazer mais do que o pedido</li>
+      </ul>
+    </div>
+  </div>
+  <div class="destaque" style="margin-top:24px"><b>Intervenções humanas:</b> escopo e regras de negócio, arquitetura (sem microsserviços, sem LLM no produto), hospedagem, autoria e publicação, revisão de todas as telas e documentos.</div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Resultados</div>
+  <h2>O que foi entregue e o que fica para evolução</h2>
+  <div class="grid g2" style="gap:26px; margin-top:12px">
+    <div class="card">
+      <h3>Entregue</h3>
+      <ul>
+        <li>MVP completo (itens Must e Should do backlog)</li>
+        <li>Aplicação implantada e verificada sob carga</li>
+        <li>README com instalação, configuração, execução e manutenção</li>
+        <li>Manual do Usuário com as telas reais</li>
+        <li>Relatório de Utilização de IA do ciclo completo</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Próximos passos</h3>
+      <ul>
+        <li>Testes ponta a ponta automatizados (Playwright) e matriz de navegadores</li>
+        <li>E-mail de notificação (item Could)</li>
+        <li>Banco e plano de hospedagem sem expiração; backup diário (RNF-010)</li>
+        <li>Integração direta com o sistema acadêmico oficial</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:26px">
+    <div class="card"><div class="num">4</div><div class="rot">macro entregas, versionadas no GitHub</div></div>
+    <div class="card"><div class="num">20</div><div class="rot">itens de backlog priorizados (MoSCoW)</div></div>
+    <div class="card"><div class="num">12</div><div class="rot">módulos de domínio na API</div></div>
+    <div class="card"><div class="num">~8<small> mil</small></div><div class="rot">linhas de TypeScript (API, web e pacote compartilhado)</div></div>
+  </div>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide"><div class="faixa"></div>
+  <div class="kicker">Demonstração</div>
+  <h2>Roteiro ao vivo</h2>
+  <p class="sub"><b style="color:var(--navy)">svad.onrender.com</b> · senha de todas as contas: <code>svad123</code> (dados fictícios)</p>
+  <table>
+    <tr><th>#</th><th>Conta</th><th>O que mostrar</th></tr>
+    <tr><td>1</td><td>Marina · coordenação ESW</td><td>Grade, pendências, alocação com autosave, conflito da Ana Lima → aplicar sugestão da IA</td></tr>
+    <tr><td>2</td><td>Ana · professora</td><td>Notificação em tempo real, agenda sem conflito, disponibilidade</td></tr>
+    <tr><td>3</td><td>Carlos · secretaria</td><td>Ofertas homologadas, acesso registrado, exportação XLSX</td></tr>
+    <tr><td>4</td><td>Helena · gestão</td><td>Dashboard atualizado, reabertura por chamado, auditoria</td></tr>
+  </table>
+  <p class="rot" style="margin-top:18px">E-mails: <code>marina.souza</code>, <code>ana.lima</code>, <code>carlos.mendes</code>, <code>helena.prado</code> <code>@svad.edu.br</code>. Abrir o site alguns minutos antes para "acordar" o servidor.</p>
+  <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide capa">
+  <div class="logo">SV</div>
+  <h1>Obrigado!</h1>
+  <div class="tit2">Perguntas?</div>
+  <div class="linha"></div>
+  <div class="info">Aplicação: <b>svad.onrender.com</b><br>Repositório: <b>github.com/thatleonardo/svad</b></div>
+  <div class="canto">Bruna Suassuna Oliveira · Leonardo de Aguiar Silva Ramalho<br>UNIFACISA, 2026</div>
+</section>
+
+</div>
+<div class="progresso" id="progresso"></div>
+<div class="controles" id="controles"></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let atual = Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+  slides.forEach((s, i) => { const pg = s.querySelector('.pg'); if (pg) pg.textContent = `${i + 1} / ${slides.length}`; });
+  function ajustar() {
+    const e = Math.min(innerWidth / 1280, innerHeight / 720);
+    slides.forEach((s) => (s.style.transform = `scale(${e})`));
+  }
+  function mostrar(i) {
+    atual = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle('ativo', k === atual));
+    document.getElementById('progresso').style.width = `${((atual + 1) / slides.length) * 100}%`;
+    document.getElementById('controles').textContent = `${atual + 1} / ${slides.length} · ← → navegar · F tela cheia`;
+    history.replaceState(null, '', `#${atual + 1}`);
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) mostrar(atual + 1);
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) mostrar(atual - 1);
+    else if (e.key === 'Home') mostrar(0);
+    else if (e.key === 'End') mostrar(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener('click', (e) => mostrar(atual + (e.clientX > innerWidth / 3 ? 1 : -1)));
+  addEventListener('resize', ajustar);
+  ajustar();
+  mostrar(atual);
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 Uso (na raiz do repositório):
     .venv/Scripts/python tools/build_pdfs.py            # todos
     .venv/Scripts/python tools/build_pdfs.py fase-2     # só uma fase
+    .venv/Scripts/python tools/build_pdfs.py apresentacao   # só os slides da Macro Entrega 4
 
 Pré-requisitos: Python 3.11+, Microsoft Edge (ou Chrome) e `pip install -r tools/requirements.txt`.
 
@@ -42,11 +43,20 @@ PHASES = {
     "fase-1": "Concepção, Planejamento e Engenharia de Requisitos",
     "fase-2": "Arquitetura, Modelagem e Prototipação da Solução",
     "fase-3": "Desenvolvimento, Integração e Garantia da Qualidade",
+    "fase-4": "Deployment, Documentação e Apresentação Final",
 }
-KICKERS = {"fase-1": "Macro Entrega 1", "fase-2": "Macro Entrega 2", "fase-3": "Macro Entrega 3"}
-# documentos cuja fonte não está em docs/<fase>/ e que também são copiados para dentro do projeto
-FONTES = {"fase-3": ROOT / "docs" / "ia"}
-COPIAS = {"Registro_de_Utilização_da_IA.pdf": [ROOT / "docs" / "ia" / "Registro_de_Utilização_da_IA.pdf", ROOT / "Registro_de_Utilização_da_IA.pdf"]}
+KICKERS = {"fase-1": "Macro Entrega 1", "fase-2": "Macro Entrega 2", "fase-3": "Macro Entrega 3", "fase-4": "Macro Entrega 4"}
+# documentos cuja fonte não está em docs/<fase>/ (por nome do arquivo fonte)
+FONTES = {
+    "Registro_de_Utilizacao_da_IA.md": ROOT / "docs" / "ia",
+    "Relatorio_de_Utilizacao_de_IA.md": ROOT / "docs" / "ia",
+}
+# PDFs que também ficam dentro do projeto (raiz do GitHub), como pede o enunciado
+COPIAS = {
+    "Registro_de_Utilização_da_IA.pdf": [ROOT / "docs" / "ia" / "Registro_de_Utilização_da_IA.pdf", ROOT / "Registro_de_Utilização_da_IA.pdf"],
+    "Manual_do_Usuário.pdf": [ROOT / "Manual_do_Usuário.pdf"],
+    "Relatório_de_Utilização_de_IA.pdf": [ROOT / "Relatório_de_Utilização_de_IA.pdf"],
+}
 
 # (fase, arquivo fonte, nome EXATO do PDF exigido no enunciado, título, título curto p/ cabeçalho)
 DOCS = [
@@ -61,6 +71,8 @@ DOCS = [
     ("fase-2", "04-Prototipos_de_Interface.md", "04-Protótipos_de_Interface.pdf", "Protótipos de Interface", "Protótipos de Interface"),
     ("fase-2", "05-Estrutura_Tecnica_do_Projeto.md", "05-Estrutura_Técnica_do_Projeto.pdf", "Estrutura Técnica do Projeto", "Estrutura Técnica do Projeto"),
     ("fase-3", "Registro_de_Utilizacao_da_IA.md", "Registro_de_Utilização_da_IA.pdf", "Registro de Utilização da Inteligência Artificial", "Registro de Utilização da IA"),
+    ("fase-4", "Manual_do_Usuario.md", "Manual_do_Usuário.pdf", "Manual do Usuário", "Manual do Usuário"),
+    ("fase-4", "Relatorio_de_Utilizacao_de_IA.md", "Relatório_de_Utilização_de_IA.pdf", "Relatório de Utilização da Inteligência Artificial", "Relatório de Utilização de IA"),
 ]
 
 MARK = re.compile(r"@@H(\d+)@@")
@@ -78,7 +90,7 @@ def render_html(phase: str, src: Path, title: str, toc_pages: dict[int, int] | N
     # <!-- include: caminho/relativo --> é substituído pelo conteúdo do arquivo
     md = re.sub(r"<!--\s*include:\s*(\S+)\s*-->",
                 lambda m: (src.parent / m.group(1)).read_text(encoding="utf-8"), md)
-    md = md.replace("{{REPO_URL}}", CONFIG["repositorio"])
+    md = md.replace("{{REPO_URL}}", CONFIG["repositorio"]).replace("{{APP_URL}}", CONFIG["aplicacao"])
     team = "".join(f"<tr><td>{html.escape(r)}</td><td>{html.escape(n)}</td></tr>" for r, n in CONFIG["equipe"])
     subs = {
         "{{TITLE}}": html.escape(title),
@@ -196,7 +208,7 @@ def finish(pdf: Path, title: str, short: str, phase: str) -> int:
 
 
 def build(phase: str, src_name: str, pdf_name: str, title: str, short: str) -> None:
-    src = FONTES.get(phase, ROOT / "docs" / phase) / src_name
+    src = FONTES.get(src_name, ROOT / "docs" / phase) / src_name
     if not src.exists():
         print(f"[pulado] {src.relative_to(ROOT)} não existe")
         return
@@ -219,12 +231,38 @@ def build(phase: str, src_name: str, pdf_name: str, title: str, short: str) -> N
         print(f"[ok] cópia em {copia.relative_to(ROOT)}")
 
 
+def build_slides() -> None:
+    """Slides da apresentação final (HTML 1280x720, um slide por página)."""
+    src = ROOT / "docs" / "fase-4" / "apresentacao" / "index.html"
+    pdf = ROOT / "entregas" / "fase-4" / "Apresentação_Final.pdf"
+    print_pdf_url(src.as_uri(), pdf)
+    with pymupdf.open(pdf) as d:
+        print(f"[ok] {pdf.relative_to(ROOT)}  ({d.page_count} slides)")
+
+
+def print_pdf_url(url: str, pdf: Path) -> None:
+    final, tmp = pdf, pdf.with_name(pdf.stem + ".novo.pdf")
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.unlink(missing_ok=True)
+    subprocess.run([str(browser()), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                    "--run-all-compositor-stages-before-draw", "--virtual-time-budget=15000",
+                    f"--user-data-dir={ROOT / 'build' / 'edge-profile'}", f"--print-to-pdf={tmp}", url],
+                   check=True, capture_output=True, timeout=240)
+    for _ in range(80):
+        if tmp.exists() and tmp.stat().st_size > 0:
+            break
+        time.sleep(1.5)
+    tmp.replace(final)
+
+
 def main() -> None:
     only = sys.argv[1] if len(sys.argv) > 1 else None
     for phase, src_name, pdf_name, title, short in DOCS:
         if only and only not in (phase, src_name):
             continue
         build(phase, src_name, pdf_name, title, short)
+    if only in (None, "fase-4", "apresentacao"):
+        build_slides()
 
 
 if __name__ == "__main__":
