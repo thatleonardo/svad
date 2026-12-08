@@ -218,7 +218,7 @@ node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem
 | Ambiente | Fumaça | Carga (200 usuários × 5 rodadas) | Evidência |
 |---|---|---|---|
 | Local, modo produção (08/12/2026) | ✅ 7/7 | ✅ CT-C01: 4.500 requisições, 0 erros; leitura p95 6 ms; escrita p95 17 ms. CT-C02 (estresse): p95 609 ms, 0 erros | `docs/testes/evidencias/05-implantacao-local.txt` |
-| CI (job `implantacao`, 2 vCPU) | ✅ a cada push | ✅ CT-C01 com escrita; CT-C02 informativo. Na 1ª execução, sem pausa e como critério: p95 1.716 ms ❌ (ver nota) | GitHub Actions |
+| CI (job `implantacao`, 2 vCPU) | ✅ a cada push | ✅ CT-C01: 0 erros; leitura p95 20 ms; escrita p95 65 ms. CT-C02 (estresse): p95 597 ms, 0 erros. Na 1ª execução, sem pausa e como critério: p95 1.716 ms ❌ (ver nota) | GitHub Actions, execução de 08/12/2026 |
 | Render (plano gratuito) | Ver `06-implantacao-render.txt` | Ver `06-implantacao-render.txt` | `docs/testes/evidencias/06-implantacao-render.txt` |
 
 **Nota sobre o modelo de carga.** A primeira versão do script, gerada pela IA, disparava os 200 usuários sem nenhuma pausa: na prática, 200 requisições simultâneas o tempo todo, o que equivale a milhares de pessoas usando o sistema. Na máquina local passou (p95 444 ms), mas no runner do CI deu p95 de 1.716 ms e o job falhou. O RNF-011 fala de 200 usuários simultâneos, e uma pessoa leva alguns segundos entre uma ação e outra. Por isso o critério passou a usar pausa de 1 a 3 s (CT-C01), e o teste sem pausa ficou como estresse informativo (CT-C02), com os números registrados acima, sem esconder o resultado.
