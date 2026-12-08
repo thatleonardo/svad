@@ -272,7 +272,7 @@
     <div class="card"><div class="num">71</div><div class="rot">testes automatizados (unitários, integração com PostgreSQL real, componentes)</div></div>
     <div class="card"><div class="num">83<small>%</small></div><div class="rot">cobertura de instruções da API; 96–100% nas regras de negócio</div></div>
     <div class="card"><div class="num">13</div><div class="rot">defeitos encontrados e corrigidos; 0 em aberto</div></div>
-    <div class="card"><div class="num">200</div><div class="rot">usuários simultâneos sem erros (RNF-011)</div></div>
+    <div class="card"><div class="num">200</div><div class="rot">usuários simultâneos sem erros no CI (RNF-011)</div></div>
   </div>
   <table>
     <tr><th>Nível</th><th>Ferramenta</th><th>Onde roda</th></tr>
@@ -299,7 +299,7 @@
   <div class="grid g3" style="margin-top:30px">
     <div class="card"><h3>Por que não a Vercel?</h3><p>Funções <i>serverless</i> não mantêm WebSocket nem fila; front e API em domínios diferentes quebrariam o cookie <code>SameSite=Strict</code>.</p></div>
     <div class="card"><h3>Validado antes de publicar</h3><p>Job <code>implantacao</code> no CI constrói a mesma imagem e roda fumaça e carga a cada push.</p></div>
-    <div class="card"><h3>Limites do plano gratuito</h3><p>Dorme após 15 min (1º acesso ~1 min). Banco gratuito expira em 30 dias.</p></div>
+    <div class="card"><h3>Limites do plano gratuito</h3><p>Dorme após 15 min (1º acesso ~1 min). Banco gratuito expira em 30 dias. Com 0,1 CPU, aguenta ~25 usuários simultâneos; os 200 do RNF-011 foram comprovados no CI e pedem plano pago.</p></div>
   </div>
   <div class="rodape"><span>SVAD · Apresentação Final</span><span class="pg"></span></div>
 </section>
@@ -370,7 +370,7 @@
 <section class="slide"><div class="faixa"></div>
   <div class="kicker">Demonstração</div>
   <h2>Roteiro ao vivo</h2>
-  <p class="sub"><b style="color:var(--navy)">svad.onrender.com</b> · senha de todas as contas: <code>svad123</code> (dados fictícios)</p>
+  <p class="sub"><b style="color:var(--navy)">svad-9eix.onrender.com</b> · senha de todas as contas: <code>svad123</code> (dados fictícios)</p>
   <table>
     <tr><th>#</th><th>Conta</th><th>O que mostrar</th></tr>
     <tr><td>1</td><td>Marina · coordenação ESW</td><td>Grade, pendências, alocação com autosave, conflito da Ana Lima → aplicar sugestão da IA</td></tr>
@@ -388,7 +388,7 @@
   <h1>Obrigado!</h1>
   <div class="tit2">Perguntas?</div>
   <div class="linha"></div>
-  <div class="info">Aplicação: <b>svad.onrender.com</b><br>Repositório: <b>github.com/thatleonardo/svad</b></div>
+  <div class="info">Aplicação: <b>svad-9eix.onrender.com</b><br>Repositório: <b>github.com/thatleonardo/svad</b></div>
   <div class="canto">Bruna Suassuna Oliveira · Leonardo de Aguiar Silva Ramalho<br>UNIFACISA, 2026</div>
 </section>
 

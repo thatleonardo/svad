@@ -80,6 +80,7 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | 2 | (interno ao agente) Adaptar o sistema para um serviço único | `front-end.ts` (API entrega o build do React, com *fallback* da SPA), CORS pela URL pública do Render, `Dockerfile` e `render.yaml` | A IA cometeu e corrigiu dois erros (seção 4) |
 | 3 | (interno ao agente) Verificar o ambiente como no Render, sem Docker local | PostgreSQL embutido, API em modo produção, script de fumaça e carga, teste no navegador | Script encontrou um erro do próprio script (rota do Swagger); defeito DEF-13 registrado |
 | 3b | (interno ao agente) Investigar a falha do job `implantacao` no CI | Leitura do log: fumaça 7/7, carga com p95 de 1.716 ms; diagnóstico do modelo de carga sem pausa | Equipe aceitou separar critério (com pausa) e estresse (informativo) |
+| 3c | Testar a aplicação no endereço publicado no Render | Fumaça 7/7; carga com 200 usuários reprovada (p95 16.862 ms, erros 502); sondagem com 25, 50 e 100 usuários | Capacidade do plano gratuito registrada (~25 usuários) sem afrouxar o critério |
 | 4 | README existente: alterar só o que mudou | Seções novas de implantação e verificação; tabela de situação atualizada | Restrição da equipe, aplicada sem reescrever o documento |
 | 5 | (interno ao agente) Capturar as telas para o manual | Script `tools/capturar_telas.mjs` (Edge controlado via DevTools Protocol) | Inspeção das imagens revelou capturas com o perfil errado (seção 4) |
 | 6 | Slides da apresentação em HTML | Apresentação navegável com o problema, requisitos, arquitetura, funcionalidades, testes e resultados | Conteúdo revisado pela equipe para a apresentação |
@@ -120,7 +121,7 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | Ambiente sem Docker/WSL | Os contêineres não podiam ser testados na máquina de desenvolvimento | PostgreSQL embutido nos testes locais; contêineres validados no CI (jobs `docker` e `implantacao`) |
 | Saída "verde" que não prova o resultado | Scripts e testes podem passar com conteúdo errado (capturas da Fase 4) | Conferência humana das saídas visuais |
 | Contexto limitado entre sessões | Uma sessão nova não lembra decisões anteriores | Arquivos de contexto em `.claude/` e o diário `docs/ia/registro-de-prompts.md` |
-| Plano gratuito de hospedagem | O serviço dorme após 15 min; o banco gratuito expira em 30 dias | Limitação documentada no README e no manual; a troca do `DATABASE_URL` para outro PostgreSQL basta |
+| Plano gratuito de hospedagem | O serviço dorme após 15 min; o banco gratuito expira em 30 dias; com 0,1 CPU, sustenta cerca de 25 usuários simultâneos dentro do RNF-001 (200 usuários: p95 16.862 ms e erros 502) | Limitação documentada no README, no manual e no `TestCasePlan.md`; o RNF-011 foi comprovado com a mesma imagem no CI e exige um plano com CPU dedicada em produção |
 | Tendência a fazer mais do que o pedido | Na Fase 4 a IA propôs reescrever o README | A equipe limitou a mudança ao que faltava |
 
 ### 6.2 Intervenções humanas necessárias
@@ -153,7 +154,7 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | Manual do Usuário | `Manual_do_Usuário.pdf` (raiz do repositório e `entregas/fase-4`) |
 | Relatório de Utilização de IA | Este documento: `Relatório_de_Utilização_de_IA.pdf` |
 | Apresentação final | `entregas/fase-4/apresentacao` (HTML) e PDF |
-| Validação da solução implantada | Fumaça (CT-I01 a CT-I07) e carga com 200 usuários simultâneos (CT-C01: p95 de 17 ms na gravação; estresse sem pausa, CT-C02: p95 de 609 ms) no ambiente local de produção e no CI; resultados no `TestCasePlan.md`, seção 10 |
+| Validação da solução implantada | Fumaça (CT-I01 a CT-I07) e carga com 200 usuários simultâneos (CT-C01: p95 de 17 ms na gravação; estresse sem pausa, CT-C02: p95 de 609 ms) no ambiente local de produção e no CI; no Render gratuito, fumaça 7/7 e carga aprovada com 25 usuários (p95 499 ms), limite do plano; resultados no `TestCasePlan.md`, seção 10 |
 
 ## 9. Aplicação da Inteligência Artificial neste artefato
 
