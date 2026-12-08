@@ -2,8 +2,9 @@
 
 **Projeto:** SVAD — Sistema de Validação e Alocação Docente sem Conflitos
 **Macro Entrega 3:** Desenvolvimento, Integração e Garantia da Qualidade
+**Macro Entrega 4:** verificação da aplicação implantada (seção 10)
 **Equipe:** Bruna Suassuna Oliveira (2515050010) · Leonardo de Aguiar Silva Ramalho (2515050011) — UNIFACISA, 2026
-**Última execução:** 28/11/2026
+**Última execução:** 08/12/2026 (implantação); 28/11/2026 (suítes da Macro Entrega 3)
 
 ---
 
@@ -72,6 +73,9 @@ No GitHub Actions, todos os níveis rodam a cada push e Pull Request. O job `doc
 | RF-001 (importação) | US-12 | CT-18, CT-U06 |
 | RNF-001 (desempenho ≤ 1,5 s) | — | CT-19 |
 | RNF-002 (status com cor + ícone + texto) | — | CT-W01 |
+| RNF-005 (HTTPS, cookie seguro), RNF-010 (aplicação disponível) | — | CT-I01 a CT-I07 |
+| RNF-011 (200 usuários simultâneos), RNF-001 sob carga | — | CT-C01 |
+| RNF-013 (tempo real no ambiente implantado) | — | CT-I07 |
 
 ## 4. Casos de teste de integração (API + banco real)
 
@@ -166,10 +170,57 @@ Todos os defeitos foram encontrados durante o desenvolvimento desta entrega e j�
 | DEF-10 | Baixa | Interface | Na auditoria, o número do chamado aparecia duas vezes no motivo da reabertura | Teste manual CT-M06 | Exibe o chamado à parte só se não estiver no motivo | `2172dd8` | CT-M06 |
 | DEF-11 | Baixa | Interface | Na Secretaria e nas Solicitações: aviso de acesso quebrado em colunas, matrícula/CPF e horários quebrando no hífen, botão "Apontar divergência" escondido pela rolagem | Testes manuais CT-M07 e CT-M09 | Aviso reestruturado, `whitespace-nowrap`, matrícula e CPF sob o nome do docente | `ef2ac1f`, `4d308f1` | CT-M07, CT-M09 |
 | DEF-12 | Média | Funcional | A data "inativo desde" usava UTC: depois das 21h mostrava o dia seguinte | Teste manual CT-M08 | Formatador separado para instantes (fuso local) e para datas puras (UTC) | `bc72e02` | CT-W02 |
+| DEF-13 | Baixa | Implantação | Com o front servido pela API, uma requisição `HEAD` a uma rota do React (usada por monitores de disponibilidade) recebia 404 | Teste manual com `curl -I` na Macro Entrega 4 | O *fallback* da SPA trata `HEAD` como `GET` | `c65ee35` | CT-I02 |
 
-**Situação:** 12 defeitos encontrados, 12 corrigidos, 0 em aberto.
+**Situação:** 13 defeitos encontrados, 13 corrigidos, 0 em aberto.
 
 ## 9. Riscos e limitações desta rodada
 
 - **Redis/BullMQ:** nos testes automatizados a verificação de concorrência roda no próprio processo (sem Redis). O caminho com fila e worker é exercitado no job `docker` do CI.
 - **Carga e navegadores (RNF-009, RNF-011):** planejados para a Macro Entrega 4, junto com a aplicação implantada.
+- **Atualização (Macro Entrega 4):** a carga (RNF-011) e a verificação no ambiente implantado foram executadas (seção 10). Ficam para evolução os testes ponta a ponta automatizados (Playwright) e a matriz de navegadores (RNF-009); na Macro Entrega 4 o fluxo completo foi conferido manualmente no navegador, com as capturas do Manual do Usuário.
+
+## 10. Macro Entrega 4: verificação da aplicação implantada
+
+A aplicação é implantada no Render como **serviço único**: a API entrega também o build do React (mesma origem, sem Nginx), com PostgreSQL gerenciado e a fila de concorrência no próprio processo (sem Redis). A mesma imagem (`Dockerfile` da raiz) é verificada em três lugares:
+
+| Ambiente | Como | Quando |
+|---|---|---|
+| Local, modo produção | API compilada com `NODE_ENV=production` e `WEB_DIST`, PostgreSQL 16 | A cada mudança da implantação |
+| CI | Job `implantacao`: constrói a imagem, sobe com PostgreSQL e roda o script | A cada push |
+| Render | Script contra a URL pública | Após cada implantação |
+
+Script: `tools/verificar-implantacao.mjs` (sem dependências além do `socket.io-client` do projeto).
+
+```bash
+node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # fumaça + carga (só leitura)
+node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrita  # carga com escrita (ambiente descartável)
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
+```
+
+### 10.1 Casos de teste da implantação
+
+| ID | Cenário | Resultado esperado | Critério de validação |
+|---|---|---|---|
+| CT-I01 | Saúde da aplicação | `GET /api/v1/saude` → `{"status":"ok","banco":"ok"}` | API no ar e conectada ao banco |
+| CT-I02 | Front-end publicado | `/` e uma rota profunda do React (`/coordenacao/grade`) devolvem o `index.html` | SPA funciona ao recarregar qualquer página (regressão DEF-13 com `HEAD`) |
+| CT-I03 | Documentação da API | `GET /api/docs` → 200 | Swagger acessível |
+| CT-I04 | Login e cookie | 200, token e cookie `HttpOnly`, `SameSite=Strict` e, em HTTPS, `Secure` | RNF-005 |
+| CT-I05 | Renovação de sessão | `POST /auth/refresh` com o cookie → 200 | Front e API na mesma origem (motivo de não separar na Vercel) |
+| CT-I06 | Grade do curso | Cursos e ofertas da coordenadora | Banco populado pelo seed |
+| CT-I07 | Tempo real | Conexão WebSocket autenticada mantida | RNF-013 no ambiente implantado |
+| CT-C01 | Carga (RNF-011) | 200 usuários virtuais simultâneos repetem 5 vezes o fluxo do coordenador (cursos, grade, pendências, notificações), com pausa de 1 a 3 s entre as ações; com `--escrita`, gravações de alocação validadas na mesma aula (pior caso do bloqueio por docente) | Nenhum erro e p95 ≤ 1.500 ms (RNF-001) |
+| CT-C02 | Estresse (informativo) | Os mesmos 200 usuários **sem pausa**: 200 requisições simultâneas o tempo todo | Sem critério de aprovação: mede o limite do servidor |
+
+### 10.2 Resultados
+
+| Ambiente | Fumaça | Carga (200 usuários × 5 rodadas) | Evidência |
+|---|---|---|---|
+| Local, modo produção (08/12/2026) | ✅ 7/7 | ✅ CT-C01: 4.500 requisições, 0 erros; leitura p95 6 ms; escrita p95 17 ms. CT-C02 (estresse): p95 609 ms, 0 erros | `docs/testes/evidencias/05-implantacao-local.txt` |
+| CI (job `implantacao`, 2 vCPU) | ✅ a cada push | ✅ CT-C01: 0 erros; leitura p95 20 ms; escrita p95 65 ms. CT-C02 (estresse): p95 597 ms, 0 erros. Na 1ª execução, sem pausa e como critério: p95 1.716 ms ❌ (ver nota) | GitHub Actions, execução de 08/12/2026 |
+| Render (plano gratuito) | Ver `06-implantacao-render.txt` | Ver `06-implantacao-render.txt` | `docs/testes/evidencias/06-implantacao-render.txt` |
+
+**Nota sobre o modelo de carga.** A primeira versão do script, gerada pela IA, disparava os 200 usuários sem nenhuma pausa: na prática, 200 requisições simultâneas o tempo todo, o que equivale a milhares de pessoas usando o sistema. Na máquina local passou (p95 444 ms), mas no runner do CI deu p95 de 1.716 ms e o job falhou. O RNF-011 fala de 200 usuários simultâneos, e uma pessoa leva alguns segundos entre uma ação e outra. Por isso o critério passou a usar pausa de 1 a 3 s (CT-C01), e o teste sem pausa ficou como estresse informativo (CT-C02), com os números registrados acima, sem esconder o resultado.
+
+**Observação sobre o plano gratuito:** o serviço do Render dorme após 15 minutos sem acesso e tem 0,1 CPU. O primeiro acesso depois do sono leva cerca de 1 minuto, e os tempos de resposta sob carga são maiores que no ambiente local. Para a avaliação, o serviço deve ser "acordado" alguns minutos antes.

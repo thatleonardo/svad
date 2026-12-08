@@ -2,14 +2,16 @@
 
 Plataforma web que valida **em tempo real** a alocação de professores em disciplinas e impede choques de horário entre cursos. Coordenadores montam a grade, professores declaram disponibilidade, a Secretaria consulta as ofertas homologadas (com auditoria) e a Gestão acompanha o semestre. Quando há conflito, um motor de sugestão indica horários alternativos viáveis.
 
-Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja [Registro de Utilização da IA](Registro_de_Utilização_da_IA.pdf).
+Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja o [Relatório de Utilização de IA](Relatório_de_Utilização_de_IA.pdf) (ciclo completo) e o [Registro de Utilização da IA](Registro_de_Utilização_da_IA.pdf) (Macro Entrega 3).
+
+**Aplicação implantada:** https://svad.onrender.com · **Manual do Usuário:** [`Manual_do_Usuário.pdf`](Manual_do_Usuário.pdf)
 
 | Macro entrega | Situação |
 |---|---|
 | 1 · Concepção e requisitos | ✅ [`entregas/fase-1`](entregas/fase-1) |
 | 2 · Arquitetura, modelagem e protótipos | ✅ [`entregas/fase-2`](entregas/fase-2) |
 | 3 · Desenvolvimento, integração e qualidade | ✅ código, [`TestCasePlan.md`](TestCasePlan.md), [Registro de IA](entregas/fase-3/Registro_de_Utilização_da_IA.pdf) |
-| 4 · Implantação e apresentação | ⏳ |
+| 4 · Implantação e apresentação | ✅ [aplicação no Render](https://svad.onrender.com), [Manual do Usuário](Manual_do_Usuário.pdf), [Relatório de IA](Relatório_de_Utilização_de_IA.pdf), [`entregas/fase-4`](entregas/fase-4) (slides) |
 
 ---
 
@@ -59,6 +61,38 @@ npm run dev:api                                # API em http://localhost:3000
 npm run dev:web                                # web em http://localhost:5173 (proxy para a API)
 ```
 
+## Implantação (Render)
+
+A aplicação publicada roda no [Render](https://render.com) como **um único serviço**: a imagem do `Dockerfile` da raiz compila a API e o front, e a própria API entrega o build do React. Front e API ficam na mesma origem, então o cookie de sessão (`SameSite=Strict`) e o WebSocket funcionam sem proxy nem CORS. Sem Redis, a verificação de concorrência roda no próprio processo da API.
+
+```mermaid
+flowchart LR
+  U[Navegador] -- HTTPS / WSS --> S["Serviço web svad (Docker)<br/>API NestJS + build do React"]
+  S --> P[(PostgreSQL 16<br/>gerenciado)]
+  G[GitHub: branch main] -- deploy automático --> S
+```
+
+**Primeira implantação**
+
+1. Crie uma conta no Render e conecte a sua conta do GitHub.
+2. No painel: **New → Blueprint** → escolha o repositório `svad` → **Apply**. O `render.yaml` cria o banco `svad-db` e o serviço `svad`, com `DATABASE_URL` ligado ao banco e `JWT_SECRET` gerado automaticamente.
+3. Aguarde o build (~5 min). Na subida, o contêiner aplica as migrações e popula o banco vazio com o cenário de demonstração.
+4. Confira: `https://<serviço>.onrender.com/api/v1/saude` deve responder `{"status":"ok","banco":"ok"}`.
+
+Cada push na `main` gera uma nova implantação (`autoDeploy`). Para usar sem o Blueprint, crie um *Web Service* do tipo Docker apontando para o `Dockerfile` da raiz e defina `DATABASE_URL` e `JWT_SECRET`.
+
+**Limites do plano gratuito:** o serviço dorme após 15 min sem acesso (o primeiro acesso leva ~1 min) e o PostgreSQL gratuito expira 30 dias após a criação. Para manter a aplicação além disso, troque o `DATABASE_URL` por outro PostgreSQL (ex.: Neon) ou mude o plano.
+
+**Por que não a Vercel:** ela executa funções *serverless*, sem conexão persistente para o WebSocket e a fila; com o front na Vercel e a API em outro domínio, o cookie `SameSite=Strict` não seria enviado e a renovação de sessão falharia.
+
+**Verificação do ambiente implantado** (fumaça e carga, ver `TestCasePlan.md`, seção 10):
+
+```bash
+node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # + 200 usuários simultâneos (pausa de 1–3 s)
+node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
+```
+
 ## Configuração
 
 Variáveis da API (`apps/api/.env`; no Docker estão no `docker-compose.yml`):
@@ -69,7 +103,8 @@ Variáveis da API (`apps/api/.env`; no Docker estão no `docker-compose.yml`):
 | `REDIS_URL` | `redis://localhost:6379` | Fila BullMQ e pub/sub. Vazio = tudo no próprio processo |
 | `JWT_SECRET` | *(segredo longo)* | Assinatura dos tokens. **Troque em produção** |
 | `JWT_EXPIRES_IN` / `REFRESH_EXPIRES_IN` | `15m` / `7d` | Validade dos tokens |
-| `WEB_ORIGIN` | `http://localhost:5173` | Origem permitida no CORS e no WebSocket |
+| `WEB_ORIGIN` | `http://localhost:5173` | Origem permitida no CORS e no WebSocket. No Render, se vazia, vale a URL pública do serviço (`RENDER_EXTERNAL_URL`) |
+| `WEB_DIST` | `/app/apps/web/dist` | Pasta do build do React a ser servida pela API (definida no `Dockerfile` da raiz). Vazia = a API não serve o front |
 | `PORT` | `3000` | Porta da API |
 
 ## Testes
@@ -78,9 +113,10 @@ Variáveis da API (`apps/api/.env`; no Docker estão no `docker-compose.yml`):
 npm run lint          # ESLint
 npm test              # unitários (shared + API) e componentes (web)
 npm run test:int      # integração da API (precisa de PostgreSQL; use DATABASE_URL de um banco de teste)
+node tools/verificar-implantacao.mjs <url> [--carga 200]   # fumaça e carga de um ambiente em execução
 ```
 
-O plano, os casos de teste, os resultados e os defeitos encontrados estão em [`TestCasePlan.md`](TestCasePlan.md). As saídas das execuções estão em [`docs/testes/evidencias`](docs/testes/evidencias). O GitHub Actions roda tudo a cada push, inclusive um teste de fumaça com o `docker compose` completo.
+O plano, os casos de teste, os resultados e os defeitos encontrados estão em [`TestCasePlan.md`](TestCasePlan.md). As saídas das execuções estão em [`docs/testes/evidencias`](docs/testes/evidencias). O GitHub Actions roda tudo a cada push, inclusive um teste de fumaça com o `docker compose` completo e, no job `implantacao`, a imagem do Render com fumaça, carga de 200 usuários e estresse.
 
 ## Arquitetura (resumo)
 
@@ -93,9 +129,11 @@ apps/
 packages/
   shared/     tipos e regras compartilhados (StatusOferta, Horario…)
 database/     schema.sql de referência (Macro Entrega 2)
+Dockerfile    imagem única (API + front) usada no Render
+render.yaml   Blueprint do Render (serviço web + PostgreSQL)
 docs/         fontes dos documentos, testes e registro de IA
 entregas/     PDFs entregues em cada macro entrega
-tools/        geração dos PDFs da documentação
+tools/        geração dos PDFs, capturas de tela e verificação da implantação
 ```
 
 Fluxo crítico: a alocação abre uma transação, **bloqueia o docente** (`SELECT … FOR UPDATE`), procura sobreposição de horários e decide:
@@ -111,8 +149,12 @@ Uma verificação assíncrona (worker) reconfere o resultado 2 s depois.
 |---|---|
 | Nova migração do banco | Altere `apps/api/prisma/schema.prisma` e rode `npx -w @svad/api prisma migrate dev --name descricao` |
 | Recriar o banco de demonstração | `docker compose down -v && docker compose up --build` (ou `npx -w @svad/api prisma migrate reset`) |
-| Ver logs | `docker compose logs -f api worker` |
+| Ver logs | `docker compose logs -f api worker`; no Render, aba **Logs** do serviço |
+| Implantar nova versão | Merge em `main` e push: o Render reconstrói e publica sozinho. Acompanhe na aba **Events** |
+| Recriar o banco de demonstração no Render | No `svad-db`, apague e recrie o banco (ou rode `TRUNCATE` nas tabelas) e reinicie o serviço: o seed repopula o banco vazio |
+| Trocar o segredo JWT | Altere `JWT_SECRET` em **Environment** no Render (todas as sessões são encerradas) |
 | Atualizar dependências | `npm outdated` e `npm update`; rode `npm test` e `npm run test:int` |
+| Regerar as capturas do manual | Com o `docker compose` rodando e o banco recém-populado: `node tools/capturar_telas.mjs http://localhost:8080` |
 | Regerar os PDFs da documentação | `python -m venv .venv && .venv/Scripts/python -m pip install -r tools/requirements.txt && .venv/Scripts/python tools/build_pdfs.py` |
 
 Padrões de código, branches e commits: [`CONTRIBUTING.md`](CONTRIBUTING.md).
