@@ -4,13 +4,14 @@ import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from '@nestjs/
 import type { Notificacao } from '@prisma/client';
 import type { Server, Socket } from 'socket.io';
 import { EVENTOS } from '../../common/eventos';
+import { origensPermitidas } from '../../common/origens';
 import { NOTIFICACAO_REMOTA } from './assinante-redis';
 
 /**
  * RF-025 / RNF-013: notificações em tempo real via WebSocket (Socket.IO).
  * Cada usuário entra na sala `usuario:{id}` ao conectar com o token de acesso.
  */
-@WebSocketGateway({ cors: { origin: process.env.WEB_ORIGIN?.split(',') ?? true, credentials: true } })
+@WebSocketGateway({ cors: { origin: origensPermitidas(), credentials: true } })
 export class NotificacoesGateway implements OnGatewayConnection {
   @WebSocketServer() server!: Server;
 
