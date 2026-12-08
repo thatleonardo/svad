@@ -8,9 +8,12 @@
  *
  * Fumaça (CT-I01 a CT-I07): saúde da API e do banco, front-end, rota do React, Swagger, login,
  * renovação de sessão pelo cookie, grade do curso e conexão WebSocket.
- * Carga: N usuários virtuais simultâneos repetem o fluxo de leitura de um coordenador (cursos, grade,
- * pendências, notificações) e medem p50/p95. Com --escrita, cada usuário também grava uma alocação
- * validada (RNF-001). A escrita altera os dados de demonstração: use só em ambiente descartável.
+ * Carga (RNF-011): N usuários virtuais simultâneos repetem o fluxo de um coordenador (cursos, grade,
+ * pendências, notificações), com pausa de 1 a 3 s entre as ações, como uma pessoa usando o sistema,
+ * e medem p50/p95. Com --escrita, parte dos usuários também grava uma alocação validada (RNF-001).
+ * A escrita altera os dados de demonstração: use só em ambiente descartável.
+ * Com --sem-pausa vira um teste de ESTRESSE (N requisições simultâneas o tempo todo): mostra o limite
+ * do servidor e é apenas informativo, não é critério de aprovação.
  * Os logins são feitos uma vez por conta (Argon2 é caro de propósito) e os tokens, reaproveitados.
  */
 import { io } from 'socket.io-client';
@@ -20,6 +23,7 @@ const BASE = (args.find((a) => !a.startsWith('--')) ?? 'http://localhost:10000')
 const N = Number(args[args.indexOf('--carga') + 1]) || 0;
 const ESCRITA = args.includes('--escrita');
 const RODADAS = Number(args[args.indexOf('--rodadas') + 1]) || 5;
+const ESTRESSE = args.includes('--sem-pausa');
 const API = `${BASE}/api/v1`;
 const SENHA = 'svad123'; // contas fictícias do cenário de demonstração (seed)
 
@@ -57,6 +61,10 @@ async function entrar(email) {
   esperar(r.ok, `login de ${email} → ${r.status}`);
   return { ...(await r.json()), cookie: r.headers.get('set-cookie') ?? '' };
 }
+
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** tempo de "leitura da tela" entre duas ações de um usuário: 1 a 3 s (nenhum no modo estresse) */
+const pausa = () => (ESTRESSE ? Promise.resolve() : espera(1000 + Math.random() * 2000));
 
 function percentil(valores, p) {
   const v = [...valores].sort((a, b) => a - b);
@@ -118,7 +126,7 @@ async function fumaca() {
 }
 
 async function carga(n) {
-  console.log(`\nTeste de carga: ${n} usuários simultâneos × ${RODADAS} rodadas${ESCRITA ? ' com escrita' : ''}\n`);
+  console.log(`\nTeste de carga: ${n} usuários simultâneos × ${RODADAS} rodadas (${ESTRESSE ? 'ESTRESSE, sem pausa' : 'pausa de 1–3 s entre ações'})${ESCRITA ? ', com escrita' : ''}\n`);
   const contas = ['marina.souza@svad.edu.br', 'joao.ferreira@svad.edu.br'];
   const tokens = [];
   for (const c of contas) tokens.push((await entrar(c)).accessToken);
@@ -148,11 +156,17 @@ async function carga(n) {
   const usuario = async (i) => {
     const t = tokens[i % tokens.length];
     const curso = cursos[i % tokens.length][0].id;
+    // chegada escalonada nos primeiros 2 s, como pessoas abrindo o sistema
+    if (!ESTRESSE) await espera(Math.random() * 2000);
     for (let r = 0; r < RODADAS; r++) {
       await medir('leitura', () => json('/cursos', t));
+      await pausa();
       await medir('leitura', () => json(`/ofertas?cursoId=${curso}`, t));
+      await pausa();
       await medir('leitura', () => json('/pendencias', t));
+      await pausa();
       await medir('leitura', () => json('/notificacoes', t));
+      await pausa();
       if (ESCRITA && i % tokens.length === 0) {
         await medir('escrita', () =>
           json(`/alocacoes/${aula.id}`, tokens[0], {
@@ -180,6 +194,10 @@ async function carga(n) {
   const p95 = percentil([...tempos.leitura, ...tempos.escrita], 95);
   const p95Escrita = tempos.escrita.length ? percentil(tempos.escrita, 95) : null;
   const ok = erros === 0 && p95 <= 1500 && (p95Escrita === null || p95Escrita <= 1500);
+  if (ESTRESSE) {
+    console.log(`ℹ️  Estresse (informativo, sem critério): p95 ${p95.toFixed(0)} ms com ${n} requisições simultâneas contínuas`);
+    return;
+  }
   console.log(`${ok ? '✅' : '❌'} RNF-011/RNF-001: ${n} usuários simultâneos com p95 ${p95.toFixed(0)} ms (limite 1.500 ms)`);
   if (!ok) falhas++;
 }
