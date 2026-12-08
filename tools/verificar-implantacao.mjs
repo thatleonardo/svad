@@ -2,8 +2,8 @@
  * Verificação do SVAD implantado (Macro Entrega 4): teste de fumaça e teste de carga.
  *
  * Uso (na raiz do repositório, depois de `npm install`):
- *   node tools/verificar-implantacao.mjs https://svad.onrender.com             # fumaça
- *   node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 # fumaça + carga (RNF-011)
+ *   node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com             # fumaça
+ *   node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com --carga 200 # fumaça + carga (RNF-011)
  *   node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrita
  *
  * Fumaça (CT-I01 a CT-I07): saúde da API e do banco, front-end, rota do React, Swagger, login,
@@ -144,13 +144,17 @@ async function carga(n) {
 
   const tempos = { leitura: [], escrita: [] };
   let erros = 0;
+  const tiposErro = {};
   const medir = async (tipo, fn) => {
     const ini = performance.now();
     try {
       await fn();
       tempos[tipo].push(performance.now() - ini);
-    } catch {
+    } catch (e) {
       erros++;
+      // agrupa por status HTTP (ex.: 502, 503) ou pela mensagem de rede (timeout, conexão recusada)
+      const chave = /→ (\d{3})/.exec(e.message)?.[1] ?? e.cause?.code ?? e.message.slice(0, 40);
+      tiposErro[chave] = (tiposErro[chave] ?? 0) + 1;
     }
   };
   const usuario = async (i) => {
@@ -185,6 +189,7 @@ async function carga(n) {
   const total = (performance.now() - ini) / 1000;
   const req = tempos.leitura.length + tempos.escrita.length;
   console.log(`Requisições: ${req} em ${total.toFixed(1)} s (${(req / total).toFixed(0)} req/s), erros: ${erros}`);
+  if (erros) console.log(`  erros por tipo: ${JSON.stringify(tiposErro)}`);
   for (const [tipo, v] of Object.entries(tempos)) {
     if (!v.length) continue;
     console.log(
