@@ -4,14 +4,14 @@ Plataforma web que valida **em tempo real** a alocação de professores em disci
 
 Projeto acadêmico (UNIFACISA, 2026) desenvolvido com apoio de IA. Veja o [Relatório de Utilização de IA](Relatório_de_Utilização_de_IA.pdf) (ciclo completo) e o [Registro de Utilização da IA](Registro_de_Utilização_da_IA.pdf) (Macro Entrega 3).
 
-**Aplicação implantada:** https://svad.onrender.com · **Manual do Usuário:** [`Manual_do_Usuário.pdf`](Manual_do_Usuário.pdf)
+**Aplicação implantada:** https://svad-9eix.onrender.com · **Manual do Usuário:** [`Manual_do_Usuário.pdf`](Manual_do_Usuário.pdf)
 
 | Macro entrega | Situação |
 |---|---|
 | 1 · Concepção e requisitos | ✅ [`entregas/fase-1`](entregas/fase-1) |
 | 2 · Arquitetura, modelagem e protótipos | ✅ [`entregas/fase-2`](entregas/fase-2) |
 | 3 · Desenvolvimento, integração e qualidade | ✅ código, [`TestCasePlan.md`](TestCasePlan.md), [Registro de IA](entregas/fase-3/Registro_de_Utilização_da_IA.pdf) |
-| 4 · Implantação e apresentação | ✅ [aplicação no Render](https://svad.onrender.com), [Manual do Usuário](Manual_do_Usuário.pdf), [Relatório de IA](Relatório_de_Utilização_de_IA.pdf), [`entregas/fase-4`](entregas/fase-4) (slides) |
+| 4 · Implantação e apresentação | ✅ [aplicação no Render](https://svad-9eix.onrender.com), [Manual do Usuário](Manual_do_Usuário.pdf), [Relatório de IA](Relatório_de_Utilização_de_IA.pdf), [`entregas/fase-4`](entregas/fase-4) (slides) |
 
 ---
 
@@ -81,16 +81,16 @@ flowchart LR
 
 Cada push na `main` gera uma nova implantação (`autoDeploy`). Para usar sem o Blueprint, crie um *Web Service* do tipo Docker apontando para o `Dockerfile` da raiz e defina `DATABASE_URL` e `JWT_SECRET`.
 
-**Limites do plano gratuito:** o serviço dorme após 15 min sem acesso (o primeiro acesso leva ~1 min) e o PostgreSQL gratuito expira 30 dias após a criação. Para manter a aplicação além disso, troque o `DATABASE_URL` por outro PostgreSQL (ex.: Neon) ou mude o plano.
+**Limites do plano gratuito:** o serviço dorme após 15 min sem acesso (o primeiro acesso leva ~1 min) e o PostgreSQL gratuito expira 30 dias após a criação. Para manter a aplicação além disso, troque o `DATABASE_URL` por outro PostgreSQL (ex.: Neon) ou mude o plano. Com 0,1 CPU, o plano gratuito sustenta cerca de 25 usuários simultâneos dentro do RNF-001; os 200 do RNF-011 foram comprovados com a mesma imagem no CI e exigem um plano com CPU dedicada (ver `TestCasePlan.md`, seção 10.2).
 
 **Por que não a Vercel:** ela executa funções *serverless*, sem conexão persistente para o WebSocket e a fila; com o front na Vercel e a API em outro domínio, o cookie `SameSite=Strict` não seria enviado e a renovação de sessão falharia.
 
 **Verificação do ambiente implantado** (fumaça e carga, ver `TestCasePlan.md`, seção 10):
 
 ```bash
-node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
-node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # + 200 usuários simultâneos (pausa de 1–3 s)
-node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com              # fumaça
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com --carga 25   # + carga (25 usuários no plano gratuito; 200 exige plano pago)
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
 ```
 
 ## Configuração
