@@ -79,6 +79,7 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | 1 | Prompt de abertura (seção 3.1) | Leitura do repositório e quatro perguntas com opções | Escolhas da seção 3.2 |
 | 2 | (interno ao agente) Adaptar o sistema para um serviço único | `front-end.ts` (API entrega o build do React, com *fallback* da SPA), CORS pela URL pública do Render, `Dockerfile` e `render.yaml` | A IA cometeu e corrigiu dois erros (seção 4) |
 | 3 | (interno ao agente) Verificar o ambiente como no Render, sem Docker local | PostgreSQL embutido, API em modo produção, script de fumaça e carga, teste no navegador | Script encontrou um erro do próprio script (rota do Swagger); defeito DEF-13 registrado |
+| 3b | (interno ao agente) Investigar a falha do job `implantacao` no CI | Leitura do log: fumaça 7/7, carga com p95 de 1.716 ms; diagnóstico do modelo de carga sem pausa | Equipe aceitou separar critério (com pausa) e estresse (informativo) |
 | 4 | README existente: alterar só o que mudou | Seções novas de implantação e verificação; tabela de situação atualizada | Restrição da equipe, aplicada sem reescrever o documento |
 | 5 | (interno ao agente) Capturar as telas para o manual | Script `tools/capturar_telas.mjs` (Edge controlado via DevTools Protocol) | Inspeção das imagens revelou capturas com o perfil errado (seção 4) |
 | 6 | Slides da apresentação em HTML | Apresentação navegável com o problema, requisitos, arquitetura, funcionalidades, testes e resultados | Conteúdo revisado pela equipe para a apresentação |
@@ -91,9 +92,10 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | Tipagem | Mudou o tipo da aplicação para `NestExpressApplication`, mas a função `configurar` devolvia o tipo genérico | `tsc --noEmit` | `configurar` passou a ser genérica |
 | **DEF-13** (implantação) | O *fallback* da SPA só tratava `GET`: uma requisição `HEAD` a uma rota do React (usada por monitores de disponibilidade) recebia 404 | Teste manual com `curl -I` | `HEAD` tratado como `GET` |
 | Rota errada no script | O teste de fumaça procurava o Swagger em `/api/v1/docs`; a rota real é `/api/docs` | Primeira execução do script (CT-I03 falhou) | Caminho corrigido |
+| Modelo de carga irreal | O script de carga disparava os 200 usuários sem pausa entre ações (200 requisições simultâneas contínuas). Passou na máquina local, mas no CI o p95 foi 1.716 ms e o job falhou | Job `implantacao` do GitHub Actions | Critério com pausa de 1 a 3 s entre ações (CT-C01: p95 de 17 ms na escrita); o teste sem pausa virou estresse informativo (CT-C02), com o número registrado |
 | Capturas com o perfil errado | O script de capturas trocava de conta abrindo `/login`, mas o cookie de renovação mantinha a sessão anterior: as telas do professor, da Secretaria e da Gestão saíram com a tela da coordenadora | Inspeção visual das imagens geradas | Cookies limpos entre contas; capturas refeitas e conferidas |
 
-**Lição:** assim como na Fase 3, os erros só apareceram ao **executar e olhar o resultado**: compilar, rodar o script, abrir as imagens. O erro das capturas é o mais instrutivo: o script terminava com "[ok]" em todas as telas, e só a conferência humana das imagens mostrou que o conteúdo estava errado.
+**Lição:** assim como na Fase 3, os erros só apareceram ao **executar e olhar o resultado**: compilar, rodar o script, rodar no CI, abrir as imagens. O caso da carga mostra outro risco: um teste que passa só na máquina do desenvolvedor. A correção não foi afrouxar o limite, e sim modelar o uso real e manter o resultado do estresse registrado. O erro das capturas é o mais instrutivo: o script terminava com "[ok]" em todas as telas, e só a conferência humana das imagens mostrou que o conteúdo estava errado.
 
 ## 5. Principais contribuições da IA no projeto
 
@@ -151,7 +153,7 @@ As duas foram integradas em `develop` por merge e, ao final, em `main` com a tag
 | Manual do Usuário | `Manual_do_Usuário.pdf` (raiz do repositório e `entregas/fase-4`) |
 | Relatório de Utilização de IA | Este documento: `Relatório_de_Utilização_de_IA.pdf` |
 | Apresentação final | `entregas/fase-4/apresentacao` (HTML) e PDF |
-| Validação da solução implantada | Fumaça (CT-I01 a CT-I07) e carga com 200 usuários simultâneos: p95 de 444 ms no ambiente local de produção; resultados no `TestCasePlan.md` |
+| Validação da solução implantada | Fumaça (CT-I01 a CT-I07) e carga com 200 usuários simultâneos (CT-C01: p95 de 17 ms na gravação; estresse sem pausa, CT-C02: p95 de 609 ms) no ambiente local de produção e no CI; resultados no `TestCasePlan.md`, seção 10 |
 
 ## 9. Aplicação da Inteligência Artificial neste artefato
 
