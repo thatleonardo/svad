@@ -193,10 +193,10 @@ A aplicação é implantada no Render como **serviço único**: a API entrega ta
 Script: `tools/verificar-implantacao.mjs` (sem dependências além do `socket.io-client` do projeto).
 
 ```bash
-node tools/verificar-implantacao.mjs https://svad.onrender.com              # fumaça
-node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200  # fumaça + carga (só leitura)
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com              # fumaça
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com --carga 25   # fumaça + carga (só leitura; limite do plano gratuito)
 node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrita  # carga com escrita (ambiente descartável)
-node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
+node tools/verificar-implantacao.mjs https://svad-9eix.onrender.com --carga 200 --sem-pausa  # estresse (informativo)
 ```
 
 ### 10.1 Casos de teste da implantação
@@ -219,8 +219,10 @@ node tools/verificar-implantacao.mjs https://svad.onrender.com --carga 200 --sem
 |---|---|---|---|
 | Local, modo produção (08/12/2026) | ✅ 7/7 | ✅ CT-C01: 4.500 requisições, 0 erros; leitura p95 6 ms; escrita p95 17 ms. CT-C02 (estresse): p95 609 ms, 0 erros | `docs/testes/evidencias/05-implantacao-local.txt` |
 | CI (job `implantacao`, 2 vCPU) | ✅ a cada push | ✅ CT-C01: 0 erros; leitura p95 20 ms; escrita p95 65 ms. CT-C02 (estresse): p95 597 ms, 0 erros. Na 1ª execução, sem pausa e como critério: p95 1.716 ms ❌ (ver nota) | GitHub Actions, execução de 08/12/2026 |
-| Render (plano gratuito) | Ver `06-implantacao-render.txt` | Ver `06-implantacao-render.txt` | `docs/testes/evidencias/06-implantacao-render.txt` |
+| Render, plano gratuito: 0,1 CPU e 512 MB (08/12/2026) | ✅ 7/7 | ❌ CT-C01 com 200 usuários: 2.707 requisições, 1.293 erros (502), leitura p95 16.862 ms. Capacidade medida: 25 usuários ✅ (p95 499 ms, 0 erros); 50 ❌ (p95 3.479 ms); 100 ❌ (p95 8.626 ms, 114 erros 502) | `docs/testes/evidencias/06-implantacao-render.txt` |
 
 **Nota sobre o modelo de carga.** A primeira versão do script, gerada pela IA, disparava os 200 usuários sem nenhuma pausa: na prática, 200 requisições simultâneas o tempo todo, o que equivale a milhares de pessoas usando o sistema. Na máquina local passou (p95 444 ms), mas no runner do CI deu p95 de 1.716 ms e o job falhou. O RNF-011 fala de 200 usuários simultâneos, e uma pessoa leva alguns segundos entre uma ação e outra. Por isso o critério passou a usar pausa de 1 a 3 s (CT-C01), e o teste sem pausa ficou como estresse informativo (CT-C02), com os números registrados acima, sem esconder o resultado.
+
+**Nota sobre o Render.** O RNF-011 (200 usuários com p95 ≤ 1.500 ms) foi comprovado com a mesma imagem Docker no ambiente local e no CI (2 vCPU), mas **não** no plano gratuito do Render, que tem 0,1 CPU: ali o limite fica em torno de 25 usuários simultâneos, e acima de ~100 o Render responde 502 enquanto o processo está saturado. É uma limitação de infraestrutura, não de código. O critério não foi afrouxado; para atender ao RNF-011 em produção, o serviço precisa de um plano com CPU dedicada (ex.: Starter ou superior). No Render, a carga roda só com leitura, para não alterar os dados de demonstração.
 
 **Observação sobre o plano gratuito:** o serviço do Render dorme após 15 minutos sem acesso e tem 0,1 CPU. O primeiro acesso depois do sono leva cerca de 1 minuto, e os tempos de resposta sob carga são maiores que no ambiente local. Para a avaliação, o serviço deve ser "acordado" alguns minutos antes.
