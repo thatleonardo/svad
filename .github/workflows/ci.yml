@@ -77,8 +77,10 @@ jobs:
           docker run -d --name svad --network host \
             -e DATABASE_URL=postgresql://svad:svad@localhost:5432/svad -e JWT_SECRET=segredo-de-teste -e REDIS_URL= svad
           timeout 180 sh -c 'until curl -fsS http://localhost:10000/api/v1/saude; do sleep 3; done'
-      - name: Fumaça e carga (200 usuários simultâneos)
+      - name: Fumaça e carga (200 usuários simultâneos, RNF-011)
         run: node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --escrita
+      - name: Estresse (informativo, sem pausa entre ações)
+        run: node tools/verificar-implantacao.mjs http://localhost:10000 --carga 200 --sem-pausa
       - name: Logs em caso de falha
         if: failure()
         run: docker logs svad
